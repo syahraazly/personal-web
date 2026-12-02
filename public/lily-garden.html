@@ -12,6 +12,7 @@
     body { margin: 0; background: var(--background); color: var(--ink); }
     main { min-height: 100svh; }
     canvas { display: block; width: 100%; height: 100svh; }
+    .text-shade { position: fixed; inset: 0 auto auto 0; pointer-events: none; background: var(--background); opacity: .98; box-shadow: 0 0 48px 16px var(--background); }
     .controls { position: fixed; bottom: 20px; right: 24px; display: flex; gap: 12px; }
     button { cursor: pointer; font: 14px/1.5 'Courier New', monospace; color: var(--ink); min-height: 44px; padding: 8px 12px; border: 1px solid currentColor; border-radius: 4px; background: var(--background); }
     button:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -25,6 +26,7 @@
   <main>
     <h1 class="sr-only">A garden of pink ASCII lilies</h1>
     <canvas id="garden" width="1440" height="1000" role="img" aria-label="Pink six-petaled lilies drift gently among green leaves, rendered as ASCII characters.">A garden of pink lilies drawn with text characters.</canvas>
+    <div id="text-shade" class="text-shade" aria-hidden="true" hidden></div>
     <div class="controls" aria-label="Garden animation controls">
       <button id="play" type="button">Pause garden</button>
       <button id="bloom" type="button">Bloom again</button>
@@ -43,14 +45,21 @@
       const source = document.createElement('canvas');
       const painter = source.getContext('2d', { willReadFrequently: true });
       const play = document.getElementById('play');
+      const shade = document.getElementById('text-shade');
       const ramp = ' .:-=+*#%@';
       const fontSize = 12;
-      const font = `11px "Courier New", monospace`;
-      let width, height, columns, rows, cellWidth;
+      const font = '11px "Courier New", monospace';
+      const compactLayout = [[.16, .13, .9, -.5, .88], [.84, .3, .72, .6, .85], [.76, .84, .88, -.3, .8], [.23, .75, .68, .7, .9], [.5, .45, .7, -.2, .9]];
+      const wideLayout = [[.17, .12, .9, -.45, .9], [.81, .18, .98, .7, .86], [.82, .73, .75, -.3, .9], [.18, .84, 1, .25, .85], [.51, .45, .84, -.6, .88]];
+      output.font = font;
+      const cellWidth = Math.ceil(output.measureText('M').width * 1.45);
+      let width, height, pixelRatio, compact, base;
+      let flowers = [], artworkDirty = true, sizeDirty = true;
       let time = 0, lastTick = null, animationId = null;
       let dark = params.has('theme') ? params.get('theme') === 'dark' : colorPreference.matches;
-      let playing = !preference.matches && !params.has('t');
-      let reserve = null, ripples = [], pointer = { x: .5, y: .5 };
+      let wantsPlayback = !embedded && !params.has('t');
+      let playing = wantsPlayback && !preference.matches;
+      let ripples = [], pointerX = .5, targetX = .5;
       let disposed = false;
       const clamp = (n, low = 0, high = 1) => Math.max(low, Math.min(high, n));
       const ease = n => { n = clamp(n); return n * n * (3 - 2 * n); };
@@ -152,43 +161,25 @@
         painter.restore();
       }
 
-      function protectedArea(x, y) {
-        if (!reserve) return 0;
-        const dx = Math.max(reserve.left - x, 0, x - reserve.right);
-        const dy = Math.max(reserve.top - y, 0, y - reserve.bottom);
-        return 1 - ease(Math.hypot(dx, dy) / 70);
-      }
+      function drawFlowerSprite(radius, rotation, squash, index) {
+        // Padding keeps the leaves and the outermost ASCII cells inside the sprite.
+        const extent = radius * 1.25 + 2 * fontSize;
+        const columns = 2 * Math.ceil(extent / cellWidth);
+        const rows = 2 * Math.ceil(extent / fontSize);
+        const spriteWidth = columns * cellWidth;
+        const spriteHeight = rows * fontSize;
+        source.width = columns;
+        source.height = rows;
+        painter.setTransform(1 / cellWidth, 0, 0, 1 / fontSize, columns / 2, rows / 2);
+        flower(0, 0, radius, rotation, squash, 2000, index);
 
-      function frame(t) {
-        painter.setTransform(1, 0, 0, 1, 0, 0);
-        painter.clearRect(0, 0, columns, rows);
-        painter.setTransform(columns / width, 0, 0, rows / height, 0, 0);
-        const compact = width < 700;
-        const base = compact ? width * .37 : Math.min(205, height * .215);
-        const flowers = compact
-          ? [[.2, .15, .95, -.5, .88], [.97, .41, .75, .6, .85], [.97, .95, 1, -.3, .8], [-.2, .77, .7, .7, .9]]
-          : [[.08, .1, 1, -.45, .9], [.77, .25, 1.07, .7, .86], [1.02, .58, .8, -.3, .9], [.07, .88, 1.1, .25, .85], [.65, 1.02, .9, -.6, .88]];
-        flowers.forEach(([x, y, scale, rotation, squash], i) => {
-          const drift = Math.sin(t * .00013 + i * 2) * (compact ? 12 : 26);
-          const lift = Math.cos(t * .00017 + i * 1.5) * 14;
-          const wind = (pointer.x - .5) * .09 + Math.sin(t * .00018 + i) * .12;
-          flower(x * width + drift, y * height + lift, base * scale, rotation + wind, squash, t, i);
-        });
-        ripples = ripples.filter(r => t - r.start < 3200);
-        for (const ripple of ripples) {
-          const age = (t - ripple.start) / 3200;
-          painter.globalAlpha = (1 - age) * .8;
-          painter.strokeStyle = '#d092af';
-          painter.lineWidth = 5;
-          painter.beginPath();
-          painter.ellipse(ripple.x * width, ripple.y * height, 12 + age * 160, 5 + age * 80, 0, 0, Math.PI * 2);
-          painter.stroke();
-        }
-        painter.globalAlpha = 1;
-        output.setTransform(2, 0, 0, 2, 0, 0);
-        output.clearRect(0, 0, width, height);
-        output.font = dark ? font : `bold ${font}`;
-        output.textBaseline = 'top';
+        const image = document.createElement('canvas');
+        image.width = Math.ceil(spriteWidth * pixelRatio);
+        image.height = Math.ceil(spriteHeight * pixelRatio);
+        const ink = image.getContext('2d');
+        ink.scale(image.width / spriteWidth, image.height / spriteHeight);
+        ink.font = dark ? font : `bold ${font}`;
+        ink.textBaseline = 'top';
         const { data } = painter.getImageData(0, 0, columns, rows);
         let count = 0;
         for (let y = 0; y < rows; y++) {
@@ -200,102 +191,208 @@
             const lum = (.2126 * r + .7152 * g + .0722 * b) / 255;
             const density = dark ? .24 + lum * .7 : .42 + (1 - lum) * .5;
             const char = ramp[Math.max(1, Math.round(clamp(density) * (ramp.length - 1)))];
-            const fade = 1 - protectedArea(x * cellWidth, y * fontSize) * .98;
             const leafPixel = g > r;
             const factor = dark ? 1 : .65;
             const lift = dark ? leafPixel ? 30 : 0 : 0;
             const color = !dark && !leafPixel
               ? `${Math.round(r * .82)},${Math.round(g * .38)},${Math.round(b * .64)}`
               : `${Math.min(255, r * factor + lift)},${Math.min(255, g * factor + lift)},${Math.min(255, b * factor + lift)}`;
-            output.fillStyle = `rgba(${color},${(dark ? .11 : .15) * alpha * fade})`;
-            output.fillRect(x * cellWidth, y * fontSize, cellWidth - 1, fontSize - 1);
-            output.fillStyle = `rgba(${color},${(dark ? .78 : .96) * alpha * fade})`;
-            output.fillText(char, x * cellWidth + 1, y * fontSize + .5);
+            ink.fillStyle = `rgba(${color},${(dark ? .11 : .15) * alpha})`;
+            ink.fillRect(x * cellWidth, y * fontSize, cellWidth - 1, fontSize - 1);
+            ink.fillStyle = `rgba(${color},${(dark ? .78 : .96) * alpha})`;
+            ink.fillText(char, x * cellWidth + 1, y * fontSize + .5);
             count++;
           }
         }
-        canvas.dataset.time = String(t);
-        canvas.dataset.characters = String(count);
-        canvas.dataset.playing = String(playing);
+        return { image, width: spriteWidth, height: spriteHeight, count };
       }
 
       function size() {
-        width = Math.max(1, innerWidth);
-        height = Math.max(1, innerHeight);
-        canvas.width = width * 2;
-        canvas.height = height * 2;
-        output.font = font;
-        cellWidth = Math.ceil(output.measureText('M').width * 1.45);
-        columns = Math.ceil(width / cellWidth);
-        rows = Math.ceil(height / fontSize);
-        source.width = columns;
-        source.height = rows;
-        frame(time);
+        const nextWidth = Math.max(1, canvas.clientWidth);
+        const nextHeight = Math.max(1, canvas.clientHeight);
+        const nextRatio = Math.min(2, devicePixelRatio || 1);
+        if (nextWidth === width && nextHeight === height && nextRatio === pixelRatio) return;
+
+        const nextCompact = nextWidth < 700;
+        const nextBase = nextCompact ? nextWidth * .37 : Math.min(205, nextHeight * .215);
+        artworkDirty ||= nextRatio !== pixelRatio || nextCompact !== compact || nextBase !== base;
+        width = nextWidth;
+        height = nextHeight;
+        pixelRatio = nextRatio;
+        compact = nextCompact;
+        base = nextBase;
+        canvas.width = Math.ceil(width * pixelRatio);
+        canvas.height = Math.ceil(height * pixelRatio);
+        output.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+        output.font = dark ? font : `bold ${font}`;
+        output.textAlign = 'center';
+        output.textBaseline = 'middle';
       }
+
+      function frame(t) {
+        if (sizeDirty) {
+          size();
+          sizeDirty = false;
+        }
+        if (artworkDirty) {
+          const layout = compact ? compactLayout : wideLayout;
+          flowers = layout.map(([x, y, scale, rotation, squash], i) => ({
+            x, y, ...drawFlowerSprite(base * scale, rotation, squash, i)
+          }));
+          output.font = dark ? font : `bold ${font}`;
+          canvas.dataset.characters = String(flowers.reduce((sum, flower) => sum + flower.count, 0));
+          artworkDirty = false;
+        }
+
+        output.clearRect(0, 0, width, height);
+        flowers.forEach((sprite, i) => {
+          const sway = compact ? width * .12 : Math.min(width * .09, 118);
+          const rise = compact ? height * .055 : Math.min(height * .075, 74);
+          const drift = Math.sin(t * .00009 + i * 2) * sway
+            + Math.sin(t * .00016 + i * 3) * sway * .18;
+          const lift = Math.cos(t * .00008 + i * 1.5) * rise
+            + Math.sin(t * .00015 + i) * rise * .2;
+          const wind = (pointerX - .5) * .09 + Math.sin(t * .00018 + i) * .12;
+          const bloom = .95 + .05 * Math.sin(t * .00036 + i * 1.7);
+          const spriteWidth = sprite.width * bloom;
+          const spriteHeight = sprite.height * bloom;
+          const flowerX = sprite.x * width + drift;
+          const flowerY = sprite.y * height + lift;
+          let pushX = 0, pushY = 0;
+          for (const ripple of ripples) {
+            const dx = flowerX - ripple.x * width;
+            const dy = flowerY - ripple.y * height;
+            const distance = Math.hypot(dx, dy);
+            const elapsed = t - ripple.start - distance * 1.8;
+            if (elapsed < 0 || elapsed > 1050 || distance > 620) continue;
+            const wave = Math.sin(elapsed * .012) * Math.exp(-elapsed / 300) * (1 - distance / 720);
+            const direction = distance ? 1 / distance : 0;
+            pushX += dx * direction * wave * 30;
+            pushY += dy * direction * wave * 30;
+          }
+          output.save();
+          output.translate(flowerX + pushX, flowerY + pushY);
+          output.rotate(wind);
+          output.drawImage(sprite.image, -spriteWidth / 2, -spriteHeight / 2, spriteWidth, spriteHeight);
+          output.restore();
+        });
+
+        ripples = ripples.filter(ripple => t - ripple.start < 3200);
+        for (const ripple of ripples) {
+          const age = clamp((t - ripple.start) / 3200);
+          const spread = 1 - (1 - age) ** 2;
+          output.globalAlpha = .34 * (1 - age) ** 2;
+          output.strokeStyle = dark ? '#d092af' : '#a3386a';
+          output.lineWidth = 1.5;
+          output.beginPath();
+          output.ellipse(ripple.x * width, ripple.y * height, 10 + spread * 130, 4 + spread * 56, 0, 0, Math.PI * 2);
+          output.stroke();
+        }
+        output.globalAlpha = 1;
+        canvas.dataset.time = String(t);
+      }
+
+      function updateShade(bounds) {
+        shade.hidden = !bounds;
+        if (!bounds) return;
+        shade.style.width = `${bounds.right - bounds.left}px`;
+        shade.style.height = `${bounds.bottom - bounds.top}px`;
+        shade.style.transform = `translate(${bounds.left}px, ${bounds.top}px)`;
+      }
+
       function cancelLoop() {
         if (animationId !== null) cancelAnimationFrame(animationId);
         animationId = null;
         lastTick = null;
       }
+      function scheduleFrame() {
+        if (animationId === null && !document.hidden && !disposed) animationId = requestAnimationFrame(tick);
+      }
       function tick(now) {
-        if (!playing || document.hidden || disposed) return;
-        if (lastTick === null) lastTick = now;
-        const delta = now - lastTick;
-        if (delta >= 1000 / 20) { time += Math.min(delta, 100); lastTick = now; frame(time); }
-        animationId = requestAnimationFrame(tick);
+        animationId = null;
+        if (document.hidden || disposed) return;
+        if (playing) {
+          const delta = lastTick === null ? 0 : Math.min(now - lastTick, 50);
+          lastTick = now;
+          time += delta;
+          pointerX += (targetX - pointerX) * (1 - Math.exp(-delta / 160));
+        }
+        frame(time);
+        if (playing) scheduleFrame();
       }
       function setPlaying(value) {
-        playing = value;
-        cancelLoop();
+        wantsPlayback = value;
+        const next = wantsPlayback && !preference.matches;
+        if (playing === next) return;
+        playing = next;
+        lastTick = null;
         play.textContent = playing ? 'Pause garden' : 'Play garden';
-        frame(time);
-        if (playing && !document.hidden) animationId = requestAnimationFrame(tick);
+        canvas.dataset.playing = String(playing);
+        if (playing) scheduleFrame();
       }
       function setTheme(value) {
+        if (value === dark) return;
         dark = value;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        artworkDirty = true;
+        scheduleFrame();
       }
       play.addEventListener('click', () => setPlaying(!playing));
       document.getElementById('bloom').addEventListener('click', () => {
         time = preference.matches ? 3000 : 0;
-        frame(time);
-        setPlaying(!preference.matches);
+        ripples = [];
+        setPlaying(true);
+        scheduleFrame();
       });
-      window.addEventListener('resize', size);
+      window.addEventListener('resize', () => {
+        sizeDirty = true;
+        scheduleFrame();
+      });
       window.addEventListener('message', event => {
         if (event.source !== window.parent || event.origin !== location.origin) return;
         const data = event.data;
         if (data?.type === 'garden-state') {
           setTheme(data.theme === 'dark');
-          reserve = data.reserve;
+          updateShade(data.reserve);
           setPlaying(Boolean(data.playing));
         } else if (data?.type === 'garden-pointer') {
-          pointer = { x: clamp(Number(data.x) || 0), y: clamp(Number(data.y) || 0) };
+          targetX = clamp(Number(data.x) || 0);
         } else if (data?.type === 'garden-ripple' && playing) {
           ripples = [...ripples.slice(-4), { x: clamp(Number(data.x) || 0), y: clamp(Number(data.y) || 0), start: time }];
+          scheduleFrame();
         }
       });
       if (!embedded) {
-        window.addEventListener('pointermove', e => { pointer = { x: e.clientX / width, y: e.clientY / height }; }, { passive: true });
+        window.addEventListener('pointermove', e => { targetX = clamp(e.clientX / width); }, { passive: true });
         window.addEventListener('pointerdown', e => {
-          if (playing && !e.target.closest('button')) ripples.push({ x: e.clientX / width, y: e.clientY / height, start: time });
+          if (playing && !e.target.closest('button')) {
+            ripples = [...ripples.slice(-4), { x: e.clientX / width, y: e.clientY / height, start: time }];
+            scheduleFrame();
+          }
         }, { passive: true });
       }
-      preference.addEventListener('change', e => {
-        if (e.matches) { time = 3000; setPlaying(false); }
-      });
+      preference.addEventListener('change', () => setPlaying(wantsPlayback));
       colorPreference.addEventListener('change', e => {
-        if (!params.has('theme') && !embedded) { setTheme(e.matches); frame(time); }
+        if (!params.has('theme') && !embedded) setTheme(e.matches);
       });
-      document.addEventListener('visibilitychange', () => { cancelLoop(); if (playing && !document.hidden) animationId = requestAnimationFrame(tick); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) cancelLoop();
+        else scheduleFrame();
+      });
       window.addEventListener('pagehide', () => { disposed = true; cancelLoop(); });
-      window.addEventListener('pageshow', () => { if (disposed) { disposed = false; setPlaying(playing); } });
+      window.addEventListener('pageshow', () => {
+        if (disposed) {
+          disposed = false;
+          scheduleFrame();
+        }
+      });
       const frozenTime = Number(params.get('t'));
       time = params.has('t') && Number.isFinite(frozenTime) ? Math.max(0, frozenTime) : preference.matches ? 3000 : 0;
-      setTheme(dark);
-      size();
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       play.textContent = playing ? 'Pause garden' : 'Play garden';
-      if (playing) animationId = requestAnimationFrame(tick);
+      canvas.dataset.playing = String(playing);
+      frame(time);
+      if (playing) scheduleFrame();
       window.__ready = true;
     })();
   </script>

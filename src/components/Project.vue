@@ -1,9 +1,9 @@
 <template>
   <section id="project" class="projects section" aria-labelledby="projects-heading">
     <div class="section-heading">
-      <p class="eyebrow">Selected product &amp; project work</p>
-      <h1 id="projects-heading">From product decisions to project delivery.</h1>
-      <p>Discovery, prioritization, and delivery through projects at Apple Developer Academy and Game Jam. Here's my contribution and what our teams delivered.</p>
+      <p class="eyebrow">Product decisions in practice</p>
+      <h1 id="projects-heading">The work behind products people can use.</h1>
+      <p>These cases show how I helped teams understand a problem, choose what to build, and carry the work through delivery. Each story separates my contribution from what the team shipped.</p>
       <a class="resource-link" :href="careerLinks.portfolio" target="_blank" rel="noopener noreferrer">Explore the full portfolio</a>
     </div>
     <div class="case-studies">
@@ -29,7 +29,7 @@
               <strong>{{ project.release.demoNote }}</strong>
             </p>
           </div>
-          <details>
+          <details class="disclosure">
             <summary>Read {{ project.name }} case study</summary>
             <div class="case-details">
               <div v-for="part in project.story" :key="part.title">
@@ -56,7 +56,7 @@
         <ul class="skill-tags" aria-label="Technologies used">
           <li v-for="item in project.stack" :key="item">{{ item }}</li>
         </ul>
-        <details class="engineering-screens">
+        <details class="engineering-screens disclosure">
           <summary>View {{ project.title }} screens</summary>
           <div class="engineering-images" :class="{ 'phone-images': project.title === 'FitChick' }">
             <img v-for="screen in project.images" :key="screen.src" :src="screen.src"

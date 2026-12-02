@@ -1,5 +1,5 @@
 <template>
-  <details class="profile-assistant">
+  <details class="profile-assistant disclosure">
     <summary>Quick profile Q&amp;A</summary>
     <div class="profile-assistant-body">
       <h2>Ask about my background.</h2>
@@ -41,7 +41,12 @@ export default {
       if (!text) return;
       this.messages = [...this.messages.slice(-22), { role: 'visitor', text }, { role: 'profile', text: this.answer(text) }];
       this.input = '';
-      this.$nextTick(() => { this.$refs.messages.scrollTop = this.$refs.messages.scrollHeight; });
+      this.$nextTick(() => {
+        const messages = this.$refs.messages;
+        if (!messages) return;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        messages.scrollTo({ top: messages.scrollHeight, behavior: reducedMotion ? 'instant' : 'smooth' });
+      });
     },
     answer(question) {
       const text = question.toLowerCase();

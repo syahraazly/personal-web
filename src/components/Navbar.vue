@@ -1,7 +1,8 @@
 <template>
   <header class="site-header">
-    <a class="brand" href="#home" aria-label="Syahra's garden" @click="closeMenu">syahra.</a>
-    <nav id="primary-navigation" aria-label="Main navigation" :class="{ active: isMenuActive }">
+    <a class="brand" href="#home" aria-label="Syahra Zulya, home" @click="closeMenu">Syahra Zulya<span> / Product &amp; Project</span></a>
+    <nav ref="navigation" id="primary-navigation" aria-label="Main navigation"
+      :class="{ active: isMenuActive }" :inert="isMobile && !isMenuActive">
       <a v-for="item in menuItems" :key="item.section" :href="item.href"
         :aria-current="activeSection === item.section ? 'page' : undefined"
         @click="closeMenu">{{ item.label }}</a>
@@ -28,18 +29,40 @@ export default {
   data() {
     return {
       isMenuActive: false,
+      isMobile: false,
+      mobileQuery: null,
       menuItems: [
-        { label: 'garden', href: '#home', section: 'home' },
-        { label: 'projects', href: '#project', section: 'project' },
-        { label: 'about', href: '#experience', section: 'experience' },
-        { label: 'contact', href: '#contact', section: 'contact' }
+        { label: 'Home', href: '#home', section: 'home' },
+        { label: 'Selected work', href: '#project', section: 'project' },
+        { label: 'Experience', href: '#experience', section: 'experience' },
+        { label: 'Contact', href: '#contact', section: 'contact' }
       ]
     };
   },
-  mounted() { document.addEventListener('keydown', this.handleEscape); },
-  beforeUnmount() { document.removeEventListener('keydown', this.handleEscape); },
+  mounted() {
+    this.mobileQuery = window.matchMedia('(max-width: 760px)');
+    this.handleViewport(this.mobileQuery);
+    this.mobileQuery.addEventListener('change', this.handleViewport);
+    document.addEventListener('keydown', this.handleEscape);
+  },
+  beforeUnmount() {
+    this.mobileQuery.removeEventListener('change', this.handleViewport);
+    document.removeEventListener('keydown', this.handleEscape);
+  },
   methods: {
-    closeMenu() { this.isMenuActive = false; },
+    closeMenu() {
+      if (this.isMenuActive && this.$refs.navigation.contains(document.activeElement)) {
+        this.$refs.menuToggle.focus({ preventScroll: true });
+      }
+      this.isMenuActive = false;
+    },
+    handleViewport(event) {
+      this.isMobile = event.matches;
+      if (!this.isMobile) this.isMenuActive = false;
+      else if (this.$refs.navigation.contains(document.activeElement)) {
+        this.$refs.menuToggle.focus({ preventScroll: true });
+      }
+    },
     handleEscape(event) {
       if (event.key === 'Escape' && this.isMenuActive) {
         this.closeMenu();
