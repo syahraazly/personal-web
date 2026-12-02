@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A quiet garden of pink lilies, drawn with animated ASCII characters.">
+  <title>Syahra's pink lily garden</title>
+  <style>
+    :root { color-scheme: light; --background: #fff8fb; --ink: #a3386a; }
+    :root[data-theme="dark"] { color-scheme: dark; --background: #191519; --ink: #eda6c5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--ink); }
+    main { min-height: 100svh; }
+    canvas { display: block; width: 100%; height: 100svh; }
+    .controls { position: fixed; bottom: 20px; right: 24px; display: flex; gap: 12px; }
+    button { cursor: pointer; font: 14px/1.5 'Courier New', monospace; color: var(--ink); min-height: 44px; padding: 8px 12px; border: 1px solid currentColor; border-radius: 4px; background: var(--background); }
+    button:hover { text-decoration: underline; text-underline-offset: 4px; }
+    button:active { opacity: .65; }
+    button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    :root[data-embedded="true"] .controls { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="sr-only">A garden of pink ASCII lilies</h1>
+    <canvas id="garden" width="1440" height="1000" role="img" aria-label="Pink six-petaled lilies drift gently among green leaves, rendered as ASCII characters.">A garden of pink lilies drawn with text characters.</canvas>
+    <div class="controls" aria-label="Garden animation controls">
+      <button id="play" type="button">Pause garden</button>
+      <button id="bloom" type="button">Bloom again</button>
+    </div>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+      const params = new URLSearchParams(location.search);
+      const embedded = params.get('embed') === '1';
+      document.documentElement.dataset.embedded = String(embedded);
+      const preference = matchMedia('(prefers-reduced-motion: reduce)');
+      const colorPreference = matchMedia('(prefers-color-scheme: dark)');
+      const canvas = document.getElementById('garden');
+      const output = canvas.getContext('2d');
+      const source = document.createElement('canvas');
+      const painter = source.getContext('2d', { willReadFrequently: true });
+      const play = document.getElementById('play');
+      const ramp = ' .:-=+*#%@';
+      const fontSize = 12;
+      const font = `11px "Courier New", monospace`;
+      let width, height, columns, rows, cellWidth;
+      let time = 0, lastTick = null, animationId = null;
+      let dark = params.has('theme') ? params.get('theme') === 'dark' : colorPreference.matches;
+      let playing = !preference.matches && !params.has('t');
+      let reserve = null, ripples = [], pointer = { x: .5, y: .5 };
+      let disposed = false;
+      const clamp = (n, low = 0, high = 1) => Math.max(low, Math.min(high, n));
+      const ease = n => { n = clamp(n); return n * n * (3 - 2 * n); };
+      function random(seed) {
+        let n = Math.imul(seed ^ 73471, 1597334677);
+        n = Math.imul(n ^ n >>> 15, 2246822519);
+        return ((n ^ n >>> 13) >>> 0) / 4294967296;
+      }
+
+      function petal(index, bloom, t) {
+        const angles = [-1.05, 1.04, 3.08, -.03, 2.08, 4.16];
+        const length = (index < 3 ? 150 : 143) * (.72 + .28 * bloom);
+        const w = (index < 3 ? 44 : 54) * (.6 + .4 * bloom);
+        const tip = Math.sin(index * 1.8) * 13;
+        painter.save();
+        painter.rotate(angles[index] + Math.sin(t * .00065 + index) * .025);
+        const shape = new Path2D();
+        shape.moveTo(0, 5);
+        shape.bezierCurveTo(-w * .35, -length * .14, -w * 1.03, -length * .46, -w * .63, -length * .69);
+        shape.bezierCurveTo(-w * .35, -length * .89, tip - 9, -length * .9, tip, -length);
+        shape.bezierCurveTo(tip + 5, -length * .79, w * .97, -length * .85, w * .83, -length * .48);
+        shape.bezierCurveTo(w * .68, -length * .18, w * .15, -length * .02, 0, 5);
+        const gradient = painter.createLinearGradient(-w * .7, 0, w * .6, -length);
+        gradient.addColorStop(0, '#9e3a65');
+        gradient.addColorStop(.23, '#bc5782');
+        gradient.addColorStop(.53, '#de87ae');
+        gradient.addColorStop(.8, '#f0b5ce');
+        gradient.addColorStop(1, '#f5d2e0');
+        painter.fillStyle = gradient;
+        painter.fill(shape);
+        painter.save();
+        painter.clip(shape);
+        painter.strokeStyle = '#a3466e';
+        painter.lineWidth = 2.4;
+        painter.beginPath();
+        painter.moveTo(0, 0);
+        painter.bezierCurveTo(0, -length * .28, -w * .14, -length * .65, tip, -length);
+        painter.stroke();
+        painter.fillStyle = '#91395e';
+        for (let i = 0; i < 19; i++) {
+          const distance = .18 + random(index * 97 + i * 7) * .39;
+          const spread = (random(index * 151 + i * 13 + 200) - .5) * w * .85;
+          painter.beginPath();
+          painter.ellipse(spread, -length * distance, 1.6, 2.2, -.3, 0, Math.PI * 2);
+          painter.fill();
+        }
+        painter.restore();
+        painter.strokeStyle = '#f1b7d1';
+        painter.lineWidth = 1.2;
+        painter.stroke(shape);
+        painter.restore();
+      }
+
+      function leaf(angle, length) {
+        painter.save();
+        painter.rotate(angle);
+        const gradient = painter.createLinearGradient(-25, 0, 25, -length);
+        gradient.addColorStop(0, '#315747');
+        gradient.addColorStop(.6, '#5c7d60');
+        gradient.addColorStop(1, '#8d9f79');
+        painter.fillStyle = gradient;
+        painter.beginPath();
+        painter.moveTo(0, 15);
+        painter.bezierCurveTo(-38, -length * .18, -27, -length * .68, 0, -length);
+        painter.bezierCurveTo(30, -length * .65, 32, -length * .2, 0, 15);
+        painter.fill();
+        painter.strokeStyle = '#9bab8a';
+        painter.lineWidth = 2;
+        painter.beginPath();
+        painter.moveTo(0, 15);
+        painter.lineTo(0, -length * .93);
+        painter.stroke();
+        painter.restore();
+      }
+
+      function flower(x, y, radius, rotation, squash, t, index) {
+        painter.save();
+        painter.translate(x, y);
+        painter.rotate(rotation);
+        painter.scale(radius / 150, radius / 150 * squash);
+        leaf(2.65, 180);
+        leaf(-.7, 168);
+        const bloom = .75 + .25 * ease((t + index * 210) / 2000);
+        for (let p = 0; p < 6; p++) petal(p, bloom, t + index * 800);
+        painter.lineCap = 'round';
+        const ends = [[-31, -20], [-22, -47], [-5, -38], [20, -46], [33, -18], [14, 1]];
+        ends.forEach(([a, b], i) => {
+          painter.strokeStyle = '#b7ad86';
+          painter.lineWidth = 2.8;
+          painter.beginPath();
+          painter.moveTo(0, 5);
+          painter.quadraticCurveTo(a * .3, b * .5 + 6, a, b);
+          painter.stroke();
+          painter.fillStyle = '#b28c66';
+          painter.beginPath();
+          painter.ellipse(a, b, 4, 7, i * .6, 0, Math.PI * 2);
+          painter.fill();
+        });
+        painter.restore();
+      }
+
+      function protectedArea(x, y) {
+        if (!reserve) return 0;
+        const dx = Math.max(reserve.left - x, 0, x - reserve.right);
+        const dy = Math.max(reserve.top - y, 0, y - reserve.bottom);
+        return 1 - ease(Math.hypot(dx, dy) / 70);
+      }
+
+      function frame(t) {
+        painter.setTransform(1, 0, 0, 1, 0, 0);
+        painter.clearRect(0, 0, columns, rows);
+        painter.setTransform(columns / width, 0, 0, rows / height, 0, 0);
+        const compact = width < 700;
+        const base = compact ? width * .37 : Math.min(205, height * .215);
+        const flowers = compact
+          ? [[.2, .15, .95, -.5, .88], [.97, .41, .75, .6, .85], [.97, .95, 1, -.3, .8], [-.2, .77, .7, .7, .9]]
+          : [[.08, .1, 1, -.45, .9], [.77, .25, 1.07, .7, .86], [1.02, .58, .8, -.3, .9], [.07, .88, 1.1, .25, .85], [.65, 1.02, .9, -.6, .88]];
+        flowers.forEach(([x, y, scale, rotation, squash], i) => {
+          const drift = Math.sin(t * .00013 + i * 2) * (compact ? 12 : 26);
+          const lift = Math.cos(t * .00017 + i * 1.5) * 14;
+          const wind = (pointer.x - .5) * .09 + Math.sin(t * .00018 + i) * .12;
+          flower(x * width + drift, y * height + lift, base * scale, rotation + wind, squash, t, i);
+        });
+        ripples = ripples.filter(r => t - r.start < 3200);
+        for (const ripple of ripples) {
+          const age = (t - ripple.start) / 3200;
+          painter.globalAlpha = (1 - age) * .8;
+          painter.strokeStyle = '#d092af';
+          painter.lineWidth = 5;
+          painter.beginPath();
+          painter.ellipse(ripple.x * width, ripple.y * height, 12 + age * 160, 5 + age * 80, 0, 0, Math.PI * 2);
+          painter.stroke();
+        }
+        painter.globalAlpha = 1;
+        output.setTransform(2, 0, 0, 2, 0, 0);
+        output.clearRect(0, 0, width, height);
+        output.font = dark ? font : `bold ${font}`;
+        output.textBaseline = 'top';
+        const { data } = painter.getImageData(0, 0, columns, rows);
+        let count = 0;
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < columns; x++) {
+            const i = (y * columns + x) * 4;
+            const alpha = data[i + 3] / 255;
+            if (alpha < .15) continue;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            const lum = (.2126 * r + .7152 * g + .0722 * b) / 255;
+            const density = dark ? .24 + lum * .7 : .42 + (1 - lum) * .5;
+            const char = ramp[Math.max(1, Math.round(clamp(density) * (ramp.length - 1)))];
+            const fade = 1 - protectedArea(x * cellWidth, y * fontSize) * .98;
+            const leafPixel = g > r;
+            const factor = dark ? 1 : .65;
+            const lift = dark ? leafPixel ? 30 : 0 : 0;
+            const color = !dark && !leafPixel
+              ? `${Math.round(r * .82)},${Math.round(g * .38)},${Math.round(b * .64)}`
+              : `${Math.min(255, r * factor + lift)},${Math.min(255, g * factor + lift)},${Math.min(255, b * factor + lift)}`;
+            output.fillStyle = `rgba(${color},${(dark ? .11 : .15) * alpha * fade})`;
+            output.fillRect(x * cellWidth, y * fontSize, cellWidth - 1, fontSize - 1);
+            output.fillStyle = `rgba(${color},${(dark ? .78 : .96) * alpha * fade})`;
+            output.fillText(char, x * cellWidth + 1, y * fontSize + .5);
+            count++;
+          }
+        }
+        canvas.dataset.time = String(t);
+        canvas.dataset.characters = String(count);
+        canvas.dataset.playing = String(playing);
+      }
+
+      function size() {
+        width = Math.max(1, innerWidth);
+        height = Math.max(1, innerHeight);
+        canvas.width = width * 2;
+        canvas.height = height * 2;
+        output.font = font;
+        cellWidth = Math.ceil(output.measureText('M').width * 1.45);
+        columns = Math.ceil(width / cellWidth);
+        rows = Math.ceil(height / fontSize);
+        source.width = columns;
+        source.height = rows;
+        frame(time);
+      }
+      function cancelLoop() {
+        if (animationId !== null) cancelAnimationFrame(animationId);
+        animationId = null;
+        lastTick = null;
+      }
+      function tick(now) {
+        if (!playing || document.hidden || disposed) return;
+        if (lastTick === null) lastTick = now;
+        const delta = now - lastTick;
+        if (delta >= 1000 / 20) { time += Math.min(delta, 100); lastTick = now; frame(time); }
+        animationId = requestAnimationFrame(tick);
+      }
+      function setPlaying(value) {
+        playing = value;
+        cancelLoop();
+        play.textContent = playing ? 'Pause garden' : 'Play garden';
+        frame(time);
+        if (playing && !document.hidden) animationId = requestAnimationFrame(tick);
+      }
+      function setTheme(value) {
+        dark = value;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      }
+      play.addEventListener('click', () => setPlaying(!playing));
+      document.getElementById('bloom').addEventListener('click', () => {
+        time = preference.matches ? 3000 : 0;
+        frame(time);
+        setPlaying(!preference.matches);
+      });
+      window.addEventListener('resize', size);
+      window.addEventListener('message', event => {
+        if (event.source !== window.parent || event.origin !== location.origin) return;
+        const data = event.data;
+        if (data?.type === 'garden-state') {
+          setTheme(data.theme === 'dark');
+          reserve = data.reserve;
+          setPlaying(Boolean(data.playing));
+        } else if (data?.type === 'garden-pointer') {
+          pointer = { x: clamp(Number(data.x) || 0), y: clamp(Number(data.y) || 0) };
+        } else if (data?.type === 'garden-ripple' && playing) {
+          ripples = [...ripples.slice(-4), { x: clamp(Number(data.x) || 0), y: clamp(Number(data.y) || 0), start: time }];
+        }
+      });
+      if (!embedded) {
+        window.addEventListener('pointermove', e => { pointer = { x: e.clientX / width, y: e.clientY / height }; }, { passive: true });
+        window.addEventListener('pointerdown', e => {
+          if (playing && !e.target.closest('button')) ripples.push({ x: e.clientX / width, y: e.clientY / height, start: time });
+        }, { passive: true });
+      }
+      preference.addEventListener('change', e => {
+        if (e.matches) { time = 3000; setPlaying(false); }
+      });
+      colorPreference.addEventListener('change', e => {
+        if (!params.has('theme') && !embedded) { setTheme(e.matches); frame(time); }
+      });
+      document.addEventListener('visibilitychange', () => { cancelLoop(); if (playing && !document.hidden) animationId = requestAnimationFrame(tick); });
+      window.addEventListener('pagehide', () => { disposed = true; cancelLoop(); });
+      window.addEventListener('pageshow', () => { if (disposed) { disposed = false; setPlaying(playing); } });
+      const frozenTime = Number(params.get('t'));
+      time = params.has('t') && Number.isFinite(frozenTime) ? Math.max(0, frozenTime) : preference.matches ? 3000 : 0;
+      setTheme(dark);
+      size();
+      play.textContent = playing ? 'Pause garden' : 'Play garden';
+      if (playing) animationId = requestAnimationFrame(tick);
+      window.__ready = true;
+    })();
+  </script>
+</body>
+</html>

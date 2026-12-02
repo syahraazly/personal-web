@@ -1,8 +1,8 @@
 <template>
   <v-app>
-    <v-main>
+    <div>
       <router-view/>
-    </v-main>
+    </div>
   </v-app>
 </template>
 
@@ -11,8 +11,5 @@
 export default {
   name: 'App',
 
-  data: () => ({
-    //
-  }),
 }
 </script>

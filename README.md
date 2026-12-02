@@ -1,4 +1,8 @@
-# personal-web
+# Syahra's portfolio
+
+Product & Project Management portfolio with a responsive pink ASCII lily garden,
+selected product and engineering work, and links to the latest CV and portfolio.
+Built with Vue 3. Visual direction is documented in [DESIGN.md](DESIGN.md).
 
 ## Project setup
 ```
