@@ -12,7 +12,6 @@
     body { margin: 0; background: var(--background); color: var(--ink); }
     main { min-height: 100svh; }
     canvas { display: block; width: 100%; height: 100svh; }
-    .text-shade { position: fixed; inset: 0 auto auto 0; pointer-events: none; background: var(--background); opacity: .98; box-shadow: 0 0 48px 16px var(--background); }
     .controls { position: fixed; bottom: 20px; right: 24px; display: flex; gap: 12px; }
     button { cursor: pointer; font: 14px/1.5 'Courier New', monospace; color: var(--ink); min-height: 44px; padding: 8px 12px; border: 1px solid currentColor; border-radius: 4px; background: var(--background); }
     button:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -26,7 +25,6 @@
   <main>
     <h1 class="sr-only">A garden of pink ASCII lilies</h1>
     <canvas id="garden" width="1440" height="1000" role="img" aria-label="Pink six-petaled lilies drift gently among green leaves, rendered as ASCII characters.">A garden of pink lilies drawn with text characters.</canvas>
-    <div id="text-shade" class="text-shade" aria-hidden="true" hidden></div>
     <div class="controls" aria-label="Garden animation controls">
       <button id="play" type="button">Pause garden</button>
       <button id="bloom" type="button">Bloom again</button>
@@ -45,7 +43,6 @@
       const source = document.createElement('canvas');
       const painter = source.getContext('2d', { willReadFrequently: true });
       const play = document.getElementById('play');
-      const shade = document.getElementById('text-shade');
       const ramp = ' .:-=+*#%@';
       const fontSize = 12;
       const font = '11px "Courier New", monospace';
@@ -292,14 +289,6 @@
         canvas.dataset.time = String(t);
       }
 
-      function updateShade(bounds) {
-        shade.hidden = !bounds;
-        if (!bounds) return;
-        shade.style.width = `${bounds.right - bounds.left}px`;
-        shade.style.height = `${bounds.bottom - bounds.top}px`;
-        shade.style.transform = `translate(${bounds.left}px, ${bounds.top}px)`;
-      }
-
       function cancelLoop() {
         if (animationId !== null) cancelAnimationFrame(animationId);
         animationId = null;
@@ -353,7 +342,6 @@
         const data = event.data;
         if (data?.type === 'garden-state') {
           setTheme(data.theme === 'dark');
-          updateShade(data.reserve);
           setPlaying(Boolean(data.playing));
         } else if (data?.type === 'garden-pointer') {
           targetX = clamp(Number(data.x) || 0);
