@@ -1,16 +1,16 @@
 <template>
   <section id="project" class="projects section" aria-labelledby="projects-heading">
     <div class="section-heading">
-      <p class="eyebrow">Product decisions in practice</p>
-      <h1 id="projects-heading">The work behind products people can use.</h1>
-      <p>These cases show how I helped teams understand a problem, choose what to build, and carry the work through delivery. Each story separates my contribution from what the team shipped.</p>
+
+      <h2 id="projects-heading">Selected work</h2>
+      <p>Three projects from the Apple Developer Academy. Here’s what our teams built and the decisions I helped make along the way.</p>
       <a class="resource-link" :href="careerLinks.portfolio" target="_blank" rel="noopener noreferrer">Explore the full portfolio</a>
     </div>
     <div class="case-studies">
       <article v-for="project in projects" :key="project.name" class="case-study">
         <div class="case-intro">
           <p class="case-category">{{ project.category }}</p>
-          <h2>{{ project.name }}</h2>
+          <h3>{{ project.name }}</h3>
           <p class="case-role">{{ project.role }}</p>
           <ul class="skill-tags" aria-label="Product skills demonstrated">
             <li v-for="skill in project.skills" :key="skill">{{ skill }}</li>
@@ -30,7 +30,7 @@
             </p>
           </div>
           <details class="disclosure">
-            <summary>Read {{ project.name }} case study</summary>
+            <summary>Read the {{ project.name }} case study</summary>
             <div class="case-details">
               <div v-for="part in project.story" :key="part.title">
                 <h4>{{ part.title }}</h4>
@@ -44,7 +44,7 @@
     <section class="engineering-work" aria-labelledby="engineering-heading">
       <div class="section-heading">
         <p class="eyebrow">From my engineering background</p>
-        <h2 id="engineering-heading">More product &amp; platform work.</h2>
+        <h2 id="engineering-heading">Earlier engineering projects</h2>
         <p>Banking, enterprise workflows, and an iOS walking companion. These projects shaped how I approach technical delivery.</p>
       </div>
       <article v-for="project in engineeringProjects" :key="project.title" class="engineering-project">
@@ -69,8 +69,7 @@
     </section>
     <div class="capabilities" aria-labelledby="capabilities-heading">
       <div class="section-heading">
-        <p class="eyebrow">How I contribute</p>
-        <h2 id="capabilities-heading">Product thinking, grounded in delivery.</h2>
+        <h2 id="capabilities-heading">How I work with a team</h2>
       </div>
       <dl class="capability-list">
         <div>
@@ -107,8 +106,8 @@ export default {
           category: 'iOS · Volunteering',
           role: 'iOS Developer & Product Contributor',
           skills: ['User research', 'Problem definition', 'Concept selection'],
-          headline: 'Choosing a solution that fits the problem.',
-          summary: 'Our research surfaced uneven volunteer availability. I contributed to research and product discussions, questioning whether new ideas still addressed the problem we had chosen. The team focused on matching opportunities with people’s availability and preferences.',
+          headline: 'Matching volunteers with shifts they can attend',
+          summary: 'Some activities had more volunteers than they needed. Others had too few. I helped the team compare ideas against what volunteers told us about their schedules. We chose to recommend opportunities that fit their availability and interests.',
           release: {
             href: 'https://testflight.apple.com/join/gRmeSvpR',
             label: 'Try on TestFlight',
@@ -126,8 +125,8 @@ export default {
           category: 'Game Jam · Puzzle game',
           role: 'Producer & Project Support',
           skills: ['Scope decisions', 'Feature prioritization', 'Team coordination'],
-          headline: 'Making an ambitious game achievable together.',
-          summary: 'A multidisciplinary team built a playable puzzle game in approximately 10 days. I coordinated priorities, development progress, QA, and asset requirements while helping the team make scope decisions around our time and development capacity.',
+          headline: 'Building a puzzle game in ten days',
+          summary: 'Our game jam team had about ten days to build a game. I tracked tasks, clarified which assets the developers needed, and tested the puzzles. We brought three playable chapters to the showcase.',
           release: {
             href: 'https://testflight.apple.com/join/jVG67Nu5',
             label: 'Try on TestFlight'
@@ -144,11 +143,11 @@ export default {
           category: 'iOS · Pregnancy assistant',
           role: 'Product & Team Collaboration',
           skills: ['Concept exploration', 'User journeys', 'Team facilitation'],
-          headline: 'Questioning a dependency in the user journey.',
-          summary: 'Our pregnancy assistant initially depended on recorded consultations to create daily plans. Recognizing the limited experience without a recording challenged our direction. I contributed to problem exploration and helped the team make space to return to a difficult discussion.',
+          headline: 'What happens before the first recorded checkup?',
+          summary: 'Our first design used a recorded checkup to create a daily care plan. That left little for someone to do before their appointment. I helped the team revisit that gap. The app now includes checkup preparation, consultation notes, and daily care plans.',
           release: {
             href: 'https://apps.apple.com/id/app/saras-pregnancy-companion/id6830544350',
-            label: 'View on App Store'
+            label: 'View on the App Store'
           },
           story: [
             { title: 'Exploring the direction', text: 'Our team explored healthcare problems and interviewed pregnant women, midwives, and doctors. I proposed problem areas and participated in product discussions as the team moved toward a hands-free pregnancy assistant.' },

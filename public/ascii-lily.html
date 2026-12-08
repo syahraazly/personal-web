@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A pink lily blooming in animated ASCII characters.">
+  <title>Pink lily · ASCII animation</title>
+  <style>
+    :root { color-scheme: light; --ink: #96365f; --surface: #f7f7fb; --border: #976580; }
+    :root[data-theme="dark"] { color-scheme: dark; --ink: #f0adce; --surface: #101116; --border: #bd84a4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--surface); color: var(--ink); font-family: Arial, sans-serif; }
+    main { width: min(100%, 520px); height: min(100svh, 630px); margin: auto; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+    canvas { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; aspect-ratio: 520 / 570; }
+    .controls { display: flex; justify-content: center; gap: 12px; padding: 4px 12px 12px; }
+    button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--ink); font: 500 .875rem/1.4 Arial, sans-serif; cursor: pointer; }
+    button:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); text-decoration: underline; text-underline-offset: 3px; }
+    button:active { opacity: .7; }
+    button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    button:disabled { cursor: not-allowed; opacity: .5; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="sr-only">A pink lily in ASCII</h1>
+    <canvas id="lily" width="1040" height="1140" role="img" aria-label="A pink lily with six pointed petals, delicate stamens, and green leaves, drawn entirely with ASCII characters.">A pink lily blooming, drawn with text characters.</canvas>
+    <div class="controls" aria-label="Animation controls">
+      <button id="pause" type="button" aria-pressed="false">Pause</button>
+      <button id="replay" type="button">Bloom again</button>
+    </div>
+    <p id="motion-note" class="sr-only" aria-live="polite"></p>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+      const params = new URLSearchParams(location.search);
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+      const embedded = window.parent !== window;
+      let dark = params.has('theme') ? params.get('theme') === 'dark' : systemTheme.matches;
+      const canvas = document.getElementById('lily');
+      const output = canvas.getContext('2d');
+      const sample = document.createElement('canvas');
+      const painter = sample.getContext('2d', { willReadFrequently: true });
+      const pauseButton = document.getElementById('pause');
+      const replayButton = document.getElementById('replay');
+      const motionNote = document.getElementById('motion-note');
+      const WIDTH = 520, HEIGHT = 570;
+      const FONT_SIZE = 9;
+      const FONT = `bold ${FONT_SIZE}px "Courier New", monospace`;
+      output.font = FONT;
+      const cellWidth = output.measureText('M').width;
+      const columns = Math.floor(WIDTH / cellWidth);
+      const rows = Math.floor(HEIGHT / FONT_SIZE);
+      const ramp = ' .:-=+*#%@';
+      sample.width = columns;
+      sample.height = rows;
+      let animationId = null;
+      let lastTick = null;
+      let time = 0;
+      let running = !reducedMotion.matches && !params.has('t');
+      let disposed = false;
+      const clamp = (n, low = 0, high = 1) => Math.max(low, Math.min(high, n));
+      const ease = n => { n = clamp(n); return n * n * (3 - 2 * n); };
+      const random = seed => {
+        let n = Math.imul(seed ^ 73471, 1597334677);
+        n = Math.imul(n ^ n >>> 15, 2246822519);
+        return ((n ^ n >>> 13) >>> 0) / 4294967296;
+      };
+
+      function leaf(x, y, angle, length, width) {
+        painter.save();
+        painter.translate(x, y);
+        painter.rotate(angle);
+        const shade = painter.createLinearGradient(0, 0, width, -length);
+        shade.addColorStop(0, '#285f45');
+        shade.addColorStop(.55, '#598263');
+        shade.addColorStop(1, '#8ca578');
+        painter.fillStyle = shade;
+        painter.beginPath();
+        painter.moveTo(0, 0);
+        painter.bezierCurveTo(-width * .9, -length * .32, -width * .5, -length * .73, 0, -length);
+        painter.bezierCurveTo(width * .8, -length * .67, width * .8, -length * .18, 0, 0);
+        painter.fill();
+        painter.strokeStyle = '#a1b18b';
+        painter.lineWidth = 1.8;
+        painter.beginPath();
+        painter.moveTo(0, 0);
+        painter.quadraticCurveTo(width * .05, -length * .5, 0, -length * .94);
+        painter.stroke();
+        painter.restore();
+      }
+
+      function petal(index, bloom, t) {
+        const angles = [-1.05, 1.04, 3.08, -.03, 2.08, 4.16];
+        const length = (index < 3 ? 156 : 148) * (.62 + .38 * bloom);
+        const width = (index < 3 ? 45 : 57) * (.26 + .74 * bloom);
+        const angle = angles[index] * (.28 + .72 * bloom) + Math.sin(t * .00065 + index) * .014;
+        const tip = Math.sin(index * 1.8) * 12 * bloom;
+        painter.save();
+        painter.rotate(angle);
+        const shape = new Path2D();
+        shape.moveTo(0, 5);
+        shape.bezierCurveTo(-width * .35, -length * .14, -width * 1.03, -length * .46, -width * .63, -length * .69);
+        shape.bezierCurveTo(-width * .35, -length * .89, tip - 9, -length * .9, tip, -length);
+        shape.bezierCurveTo(tip + 5, -length * .79, width * .97, -length * .85, width * .83, -length * .48);
+        shape.bezierCurveTo(width * .68, -length * .18, width * .15, -length * .02, 0, 5);
+        const gradient = painter.createLinearGradient(-width * .65, 0, width * .6, -length);
+        gradient.addColorStop(0, '#a82e69');
+        gradient.addColorStop(.26, '#d34d8e');
+        gradient.addColorStop(.54, '#ec83b1');
+        gradient.addColorStop(.79, '#f7bed6');
+        gradient.addColorStop(1, '#f6d3e3');
+        painter.fillStyle = gradient;
+        painter.fill(shape);
+        painter.save();
+        painter.clip(shape);
+        painter.strokeStyle = '#bd417a';
+        painter.lineWidth = 2;
+        painter.beginPath();
+        painter.moveTo(0, 0);
+        painter.bezierCurveTo(0, -length * .28, -width * .14, -length * .65, tip, -length);
+        painter.stroke();
+        painter.strokeStyle = '#f9cadf';
+        painter.lineWidth = 1.4;
+        for (const side of [-1, 1]) {
+          painter.beginPath();
+          painter.moveTo(side * 4, -length * .12);
+          painter.quadraticCurveTo(side * width * .6, -length * .48, tip, -length * .93);
+          painter.stroke();
+        }
+        painter.fillStyle = '#9d2b60';
+        for (let i = 0; i < 20; i++) {
+          const distance = .19 + random(index * 97 + i * 7) * .37;
+          const spread = (random(index * 151 + i * 13 + 200) - .5) * width * .9;
+          painter.beginPath();
+          painter.ellipse(spread, -length * distance, 1.1, 1.8, -.25, 0, Math.PI * 2);
+          painter.fill();
+        }
+        painter.restore();
+        painter.strokeStyle = '#f2accc';
+        painter.lineWidth = 1;
+        painter.stroke(shape);
+        painter.restore();
+      }
+
+      function drawFlower(t) {
+        painter.setTransform(1, 0, 0, 1, 0, 0);
+        painter.clearRect(0, 0, columns, rows);
+        painter.setTransform(columns / WIDTH, 0, 0, rows / HEIGHT, 0, 0);
+        const bloom = .2 + .8 * ease(t / 2600);
+        const sway = Math.sin(t * .00065) * 6;
+        const headX = 263 + sway, headY = 195 + Math.sin(t * .0009) * 1.5;
+        painter.lineCap = 'round';
+        painter.strokeStyle = '#4e795c';
+        painter.lineWidth = 7;
+        painter.beginPath();
+        painter.moveTo(267, 525);
+        painter.bezierCurveTo(251, 448, 282, 350, headX, headY + 12);
+        painter.stroke();
+        leaf(265, 437, -.89 + Math.sin(t * .0007) * .015, 115, 21);
+        leaf(267, 376, .91 + Math.sin(t * .0008) * .015, 122, 23);
+        leaf(269, 478, .55, 78, 13);
+        painter.save();
+        painter.translate(headX, headY);
+        painter.rotate(Math.sin(t * .00065) * .025);
+        painter.scale(1, .89);
+        for (let i = 0; i < 6; i++) petal(i, bloom, t);
+        const center = painter.createRadialGradient(0, -1, 1, 0, -1, 17);
+        center.addColorStop(0, '#b5ab66');
+        center.addColorStop(.5, '#b26a76');
+        center.addColorStop(1, '#cd548d00');
+        painter.fillStyle = center;
+        painter.beginPath();
+        painter.ellipse(0, 0, 18, 17, 0, 0, Math.PI * 2);
+        painter.fill();
+        const stamens = [[-39, -37], [-26, -61], [-9, -48], [17, -60], [35, -37], [26, -16]];
+        stamens.forEach(([x, y], i) => {
+          x *= .4 + .6 * bloom;
+          y *= .4 + .6 * bloom;
+          painter.strokeStyle = '#a3a779';
+          painter.lineWidth = 2.2;
+          painter.beginPath();
+          painter.moveTo(i % 2 ? 3 : -3, 3);
+          painter.quadraticCurveTo(x * .4, y * .55 + 13, x, y);
+          painter.stroke();
+          painter.save();
+          painter.translate(x, y);
+          painter.rotate(i * .55 - .5);
+          painter.fillStyle = '#b97d4e';
+          painter.beginPath();
+          painter.ellipse(0, 0, 4.5, 8, 0, 0, Math.PI * 2);
+          painter.fill();
+          painter.restore();
+        });
+        painter.strokeStyle = '#b7bc83';
+        painter.lineWidth = 2.4;
+        painter.beginPath();
+        painter.moveTo(0, 6);
+        painter.quadraticCurveTo(-7, -22, 5, -71 * (.5 + .5 * bloom));
+        painter.stroke();
+        painter.fillStyle = '#acb17b';
+        painter.beginPath();
+        painter.ellipse(5, -71 * (.5 + .5 * bloom), 4, 3, 0, 0, Math.PI * 2);
+        painter.fill();
+        painter.restore();
+      }
+
+      function frame(t) {
+        drawFlower(t);
+        output.setTransform(2, 0, 0, 2, 0, 0);
+        output.clearRect(0, 0, WIDTH, HEIGHT);
+        output.font = FONT;
+        output.textBaseline = 'top';
+        const { data } = painter.getImageData(0, 0, columns, rows);
+        let characters = 0;
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < columns; x++) {
+            const i = (y * columns + x) * 4;
+            const alpha = data[i + 3] / 255;
+            if (alpha < .13) continue;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            let luminance = (.2126 * r + .7152 * g + .0722 * b) / 255;
+            if (!dark) luminance = 1 - luminance;
+            const density = clamp((.23 + luminance * .72) * (.65 + .35 * alpha));
+            const character = ramp[Math.max(1, Math.round(density * (ramp.length - 1)))];
+            const factor = dark ? 1 : .72;
+            const lift = dark ? (g > r ? 58 : 16) : 0;
+            output.fillStyle = `rgb(${Math.min(255, r * factor + lift)},${Math.min(255, g * factor + lift)},${Math.min(255, b * factor + lift)})`;
+            output.fillText(character, x * cellWidth, y * FONT_SIZE);
+            characters++;
+          }
+        }
+        canvas.dataset.time = String(t);
+        canvas.dataset.characters = String(characters);
+      }
+
+      function cancelLoop() {
+        if (animationId !== null) cancelAnimationFrame(animationId);
+        animationId = null;
+        lastTick = null;
+      }
+
+      function tick(now) {
+        if (!running || document.hidden || disposed) return;
+        if (lastTick === null) lastTick = now;
+        const delta = now - lastTick;
+        if (delta >= 1000 / 20) {
+          time += Math.min(delta, 100);
+          lastTick = now;
+          frame(time);
+        }
+        animationId = requestAnimationFrame(tick);
+      }
+
+      function syncControls() {
+        pauseButton.textContent = running ? 'Pause' : 'Play';
+        pauseButton.setAttribute('aria-pressed', String(!running));
+        motionNote.textContent = running ? 'Animation playing.' : 'Animation paused.';
+      }
+
+      function setTheme(value) {
+        dark = value;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        frame(time);
+      }
+
+      pauseButton.addEventListener('click', () => {
+        running = !running;
+        cancelLoop();
+        syncControls();
+        if (running) animationId = requestAnimationFrame(tick);
+      });
+
+      replayButton.addEventListener('click', () => {
+        cancelLoop();
+        time = reducedMotion.matches ? 3000 : 0;
+        running = !reducedMotion.matches;
+        frame(time);
+        syncControls();
+        if (running) animationId = requestAnimationFrame(tick);
+      });
+
+      reducedMotion.addEventListener('change', () => {
+        cancelLoop();
+        running = !reducedMotion.matches && !params.has('t');
+        if (reducedMotion.matches) time = 3000;
+        frame(time);
+        syncControls();
+        if (running) animationId = requestAnimationFrame(tick);
+      });
+
+      systemTheme.addEventListener('change', event => {
+        if (!embedded && !params.has('theme')) setTheme(event.matches);
+      });
+
+      window.addEventListener('message', event => {
+        if (event.source !== window.parent || event.origin !== location.origin) return;
+        if (event.data?.type === 'lily-theme') setTheme(event.data.theme === 'dark');
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        cancelLoop();
+        if (running && !document.hidden) animationId = requestAnimationFrame(tick);
+      });
+      window.addEventListener('pagehide', () => { disposed = true; cancelLoop(); });
+      window.addEventListener('pageshow', () => {
+        if (disposed) {
+          disposed = false;
+          if (running) animationId = requestAnimationFrame(tick);
+        }
+      });
+
+      const frozenTime = Number(params.get('t'));
+      time = params.has('t') && Number.isFinite(frozenTime) ? Math.max(0, frozenTime) : reducedMotion.matches ? 3000 : 0;
+      setTheme(dark);
+      syncControls();
+      if (running) animationId = requestAnimationFrame(tick);
+      window.__ready = true;
+    })();
+  </script>
+</body>
+</html>

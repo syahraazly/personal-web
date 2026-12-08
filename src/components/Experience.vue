@@ -1,15 +1,14 @@
 <template>
   <section id="experience" class="experience section" aria-labelledby="experience-heading">
     <div class="section-heading">
-      <p class="eyebrow">Experience</p>
-      <h1 id="experience-heading">An engineering foundation.<br>A product &amp; project perspective.</h1>
-      <p>Working on real software taught me how requirements, technical constraints, and day-to-day operations connect.</p>
+      <h2 id="experience-heading">Experience</h2>
+      <p>I built banking and operations software before moving into iOS development and product work at the Apple Developer Academy.</p>
     </div>
     <div class="experience-layout">
       <div class="work-history">
         <article v-for="job in jobs" :key="job.company" class="experience-entry">
           <p class="entry-date">{{ job.period }}</p>
-          <h2>{{ job.company }}</h2>
+          <h3>{{ job.company }}</h3>
           <p class="entry-role">{{ job.role }}</p>
           <ul class="experience-points">
             <li v-for="point in job.points" :key="point">{{ point }}</li>
