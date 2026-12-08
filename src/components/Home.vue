@@ -3,7 +3,7 @@
     <div class="home-introduction">
       <p class="garden-preamble"><span class="bio-ink">PRODUCT &amp; PROJECT MANAGEMENT · JAKARTA</span></p>
       <div class="hero-copy">
-        <h1 id="hero-heading"><span class="bio-ink">Halo, I'm Syahra.</span></h1>
+        <h1 id="hero-heading"><span class="bio-ink">Hi, I'm Syahra.</span></h1>
         <p><span class="bio-ink">I work across user research, product priorities, and team delivery. My software engineering background helps me connect product decisions with the work it takes to ship them.</span></p>
         <p class="hero-context"><span class="bio-ink">Currently exploring and delivering products at Apple Developer Academy.</span></p>
         <div class="hero-capabilities" aria-label="How I contribute">
