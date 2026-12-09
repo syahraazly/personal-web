@@ -1,13 +1,10 @@
 <template>
   <section id="contact" class="contact section" aria-labelledby="contact-heading">
-    <p class="eyebrow">Let's connect</p>
-    <h1 id="contact-heading">Let's talk product &amp;<br>project management.</h1>
-    <p>I'm exploring product and project management roles, combining user research and prioritization with planning, coordination, and technical delivery.</p>
-    <a class="button button-primary" href="mailto:syahraazly@gmail.com">Discuss a product or project role</a>
+    <h2 id="contact-heading">Get in touch</h2>
+    <p>I’m looking for product and project management roles. If you’re hiring or would like to talk about a project, email me.</p>
     <a class="contact-email" href="mailto:syahraazly@gmail.com">syahraazly@gmail.com</a>
-    <div class="career-resources" aria-label="CV and portfolio">
+    <div class="career-resources" aria-label="CV">
       <a class="resource-link" :href="careerLinks.cv" target="_blank" rel="noopener noreferrer">Read my CV</a>
-      <a class="resource-link" :href="careerLinks.portfolio" target="_blank" rel="noopener noreferrer">Explore my portfolio</a>
     </div>
     <ProfileAssistant />
   </section>

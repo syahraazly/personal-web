@@ -1,23 +1,36 @@
 <template>
-  <div class="site-shell" :class="{ 'content-open': shownSection !== 'home' }" @click="scrollCurrentSection">
-    <a class="skip-link" href="#main-content" @click.prevent="focusMain">Skip to content</a>
-    <LilyGarden :is-dark="isDark" :paused="isPaused" :active="shownSection === 'home'" />
+  <div class="site-shell">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <LilyGarden ref="garden" :is-dark="isDark" :active="gardenVisible" :depth="gardenDepth" :quiet="writing" :interactive="activeSection === 'home' || activeSection === 'contact'" :paused="reducedMotion" />
+    <div v-if="activeSection === 'project' || activeSection === 'experience'" class="reading-butterflies" aria-hidden="true">
+      <span class="garden-butterfly garden-butterfly-one"></span>
+      <span class="garden-butterfly garden-butterfly-two"></span>
+    </div>
     <Navbar :is-dark="isDark" :active-section="activeSection" @toggle-theme="toggleTheme" />
     <main id="main-content" ref="main" tabindex="-1">
-      <Transition name="view-motion" mode="out-in" @before-enter="prepareSection" @enter="focusMain">
-        <Home v-if="activeSection === 'home'" />
-        <Project v-else-if="activeSection === 'project'" />
-        <Experience v-else-if="activeSection === 'experience'" />
-        <Contact v-else />
-      </Transition>
+      <div class="garden-opening">
+        <Home />
+        <div class="garden-footer">
+          <button v-if="!reducedMotion" class="garden-hint" type="button" @click="$refs.garden.waterGarden()">Water the lilies <span aria-hidden="true">✧</span></button>
+          <a class="garden-hint" href="#project">Scroll to my work <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="reading-sections">
+        <div class="projects-section">
+          <Project />
+        </div>
+        <div class="experience-section">
+          <Experience />
+        </div>
+      </div>
+      <div class="garden-contact" @focusin="writing = $event.target.matches('input, textarea')" @focusout="writing = false">
+        <Contact />
+        <footer class="site-footer">
+          <a href="#home">Back to the garden ↑</a>
+          <span>Syahra Zulya Shania Maghfiroh</span>
+        </footer>
+      </div>
     </main>
-    <footer v-if="shownSection === 'home'" class="garden-footer">
-      <span class="garden-hint">a little room to bloom.</span>
-    </footer>
-    <footer v-else class="site-footer">
-      <a href="#home">back to the garden</a>
-      <span>Syahra Zulya Shania Maghfiroh</span>
-    </footer>
   </div>
 </template>
 
@@ -33,52 +46,61 @@ export default {
   name: 'PortfolioView',
   components: { Navbar, LilyGarden, Home, Experience, Project, Contact },
   data() {
-    return { isDark: true, isPaused: false, activeSection: 'home', shownSection: 'home', motionPreference: null };
+    return { isDark: localStorage.getItem('syahraazly-theme') !== 'light', activeSection: 'home',
+      writing: false, gardenVisible: true, gardenDepth: 0, reducedMotion: false, frame: null };
   },
   created() {
-    const savedTheme = localStorage.getItem('syahraazly-theme');
-    this.isDark = savedTheme ? savedTheme === 'dark' : true;
-    this.motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this.isPaused = this.motionPreference.matches;
-    this.activeSection = this.sectionFromHash();
-    this.shownSection = this.activeSection;
-    this.updateTitle();
     this.applyTheme();
+    this.motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotion = this.motionPreference.matches;
   },
   mounted() {
-    window.addEventListener('hashchange', this.changeSection);
-    this.motionPreference.addEventListener('change', this.handleMotionPreference);
+    this.sections = Array.from(this.$refs.main.querySelectorAll('section[id]'));
+    this.followFragment();
+    this.measureScroll();
+    this.resizeObserver = new ResizeObserver(this.queueScroll);
+    this.sections.forEach(section => this.resizeObserver.observe(section));
+    window.addEventListener('scroll', this.queueScroll, { passive: true });
+    window.addEventListener('resize', this.queueScroll);
+    window.addEventListener('hashchange', this.followAlias);
+    this.motionPreference.addEventListener('change', this.updateMotion);
   },
   beforeUnmount() {
-    window.removeEventListener('hashchange', this.changeSection);
-    this.motionPreference.removeEventListener('change', this.handleMotionPreference);
+    this.resizeObserver.disconnect();
+    window.removeEventListener('scroll', this.queueScroll);
+    window.removeEventListener('resize', this.queueScroll);
+    window.removeEventListener('hashchange', this.followAlias);
+    this.motionPreference.removeEventListener('change', this.updateMotion);
+    cancelAnimationFrame(this.frame);
   },
   methods: {
-    sectionFromHash() {
-      const sections = { home: 'home', garden: 'home', project: 'project', projects: 'project', experience: 'experience', about: 'experience', contact: 'contact' };
-      return sections[window.location.hash.slice(1)] || 'home';
+    followAlias() {
+      const aliases = { '#garden': 'home', '#projects': 'project', '#about': 'experience' };
+      const target = aliases[location.hash];
+      if (target) document.getElementById(target).scrollIntoView();
     },
-    changeSection() {
-      this.activeSection = this.sectionFromHash();
-      this.updateTitle();
+    followFragment() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) target.scrollIntoView({ behavior: 'instant' });
+      else this.followAlias();
     },
-    updateTitle() {
-      const titles = { home: 'Product & Project Management', project: 'Product & Project Work', experience: 'About', contact: 'Contact' };
-      document.title = `Syahra Zulya | ${titles[this.activeSection]}`;
+    queueScroll() {
+      if (this.frame === null) this.frame = requestAnimationFrame(this.measureScroll);
     },
-    prepareSection() {
-      this.shownSection = this.activeSection;
-      window.scrollTo({ top: 0, behavior: 'instant' });
+    measureScroll() {
+      this.frame = null;
+      const viewport = window.innerHeight;
+      const bounds = this.sections.map(section => section.getBoundingClientRect());
+      const visible = this.sections.filter((_, index) => bounds[index].top <= viewport * .38);
+      this.activeSection = visible.length ? visible[visible.length - 1].id : 'home';
+      const home = bounds[0];
+      const contact = bounds[bounds.length - 1];
+      const activeReading = ['project', 'experience'].includes(this.activeSection);
+      this.gardenVisible = home.bottom > 0 || contact.top < viewport || activeReading;
+      this.gardenDepth = this.reducedMotion ? 0 :
+        Math.min(1, Math.max(0, -home.top / Math.min(home.height, viewport)));
     },
-    scrollCurrentSection(event) {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-      const href = event.target.closest('a[href^="#"]')?.getAttribute('href');
-      if (!href || href !== window.location.hash || this.activeSection !== this.shownSection) return;
-      event.preventDefault();
-      window.scrollTo({ top: 0, behavior: this.isPaused ? 'instant' : 'smooth' });
-    },
-    focusMain() { this.$refs.main.focus({ preventScroll: true }); },
-    handleMotionPreference(event) { this.isPaused = event.matches; },
+    updateMotion(event) { this.reducedMotion = event.matches; this.queueScroll(); },
     applyTheme() { document.documentElement.dataset.theme = this.isDark ? 'dark' : 'light'; },
     toggleTheme() {
       this.isDark = !this.isDark;

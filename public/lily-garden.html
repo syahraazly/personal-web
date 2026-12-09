@@ -11,7 +11,10 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--background); color: var(--ink); }
     main { min-height: 100svh; }
-    canvas { display: block; width: 100%; height: 100svh; }
+    canvas {
+      background: radial-gradient(ellipse at 69% 52%, #ffdfdd 0%, transparent 55%), linear-gradient(#f4cfde, #fff2e7 74%, #e2dbc8);
+      display: block; width: 100%; height: 100svh; }
+    :root[data-theme="dark"] canvas { background: radial-gradient(ellipse at 70% 55%, #55354c 0%, transparent 55%), linear-gradient(#242035, #332a40 60%, #48404b); }
     .controls { position: fixed; bottom: 20px; right: 24px; display: flex; gap: 12px; }
     button { cursor: pointer; font: 14px/1.5 'Courier New', monospace; color: var(--ink); min-height: 44px; padding: 8px 12px; border: 1px solid currentColor; border-radius: 4px; background: var(--background); }
     button:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -44,19 +47,22 @@
       const painter = source.getContext('2d', { willReadFrequently: true });
       const play = document.getElementById('play');
       const ramp = ' .:-=+*#%@';
-      const fontSize = 12;
-      const font = '11px "Courier New", monospace';
-      const compactLayout = [[.16, .13, .9, -.5, .88], [.84, .3, .72, .6, .85], [.76, .84, .88, -.3, .8], [.23, .75, .68, .7, .9], [.5, .45, .7, -.2, .9]];
-      const wideLayout = [[.17, .12, .9, -.45, .9], [.81, .18, .98, .7, .86], [.82, .73, .75, -.3, .9], [.18, .84, 1, .25, .85], [.51, .45, .84, -.6, .88]];
-      output.font = font;
-      const cellWidth = Math.ceil(output.measureText('M').width * 1.45);
+      const fontSize = 7;
+      const font = '7px "Courier New", monospace';
+      const cellWidth = 5;
+      // Back-to-front flower beds. Each entry places a bloom, sets its size and tilts its face.
+      const compactLayout = [[.06,.15,.52,-.7,.68],[.91,.18,.56,.5,.66],[.07,.73,.48,-.2,.72],[.93,.73,.59,.22,.86],[.5,.96,.47,-.5,.76]];
+      const wideLayout = [[.06,.21,.67,-.6,.7],[.94,.22,.67,.6,.7],[.12,.72,.72,-.6,.75],[.88,.72,.72,.3,.84],[.34,.91,.48,.4,.7],[.67,.92,.48,-.5,.72]];
+      let landscape, meadowDepth = 0, targetDepth = 0;
       let width, height, pixelRatio, compact, base;
       let flowers = [], artworkDirty = true, sizeDirty = true;
       let time = 0, lastTick = null, animationId = null;
       let dark = params.has('theme') ? params.get('theme') === 'dark' : colorPreference.matches;
       let wantsPlayback = !embedded && !params.has('t');
       let playing = wantsPlayback && !preference.matches;
-      let ripples = [], pointerX = .5, targetX = .5;
+      let ripples = [], droplets = [], pointerX = .5, targetX = .5;
+      let targetY = .5, lastPointer = -Infinity, quiet = false;
+      const visitors = Array.from({ length: 3 }, () => ({ x: null, y: null }));
       let disposed = false;
       const clamp = (n, low = 0, high = 1) => Math.max(low, Math.min(high, n));
       const ease = n => { n = clamp(n); return n * n * (3 - 2 * n); };
@@ -190,18 +196,140 @@
             const char = ramp[Math.max(1, Math.round(clamp(density) * (ramp.length - 1)))];
             const leafPixel = g > r;
             const factor = dark ? 1 : .65;
-            const lift = dark ? leafPixel ? 30 : 0 : 0;
+            const lift = dark ? (leafPixel ? 36 : 20) : 0;
             const color = !dark && !leafPixel
               ? `${Math.round(r * .82)},${Math.round(g * .38)},${Math.round(b * .64)}`
               : `${Math.min(255, r * factor + lift)},${Math.min(255, g * factor + lift)},${Math.min(255, b * factor + lift)}`;
-            ink.fillStyle = `rgba(${color},${(dark ? .11 : .15) * alpha})`;
-            ink.fillRect(x * cellWidth, y * fontSize, cellWidth - 1, fontSize - 1);
-            ink.fillStyle = `rgba(${color},${(dark ? .78 : .96) * alpha})`;
+            ink.fillStyle = `rgba(${color},${(dark ? .46 : .23) * alpha})`;
+            ink.beginPath();
+            ink.arc(x * cellWidth + 2, y * fontSize + 3, 1.8, 0, Math.PI * 2);
+            ink.fill();
+            ink.fillStyle = `rgba(${color},${(dark ? .98 : .96) * alpha})`;
             ink.fillText(char, x * cellWidth + 1, y * fontSize + .5);
             count++;
           }
         }
         return { image, width: spriteWidth, height: spriteHeight, count };
+      }
+
+      // Paint the distant clouds and meadow once. Their layers move independently of the lilies.
+      function scenery() {
+        const blade = document.createElement('canvas');
+        blade.width = 80;
+        blade.height = 36;
+        const leafInk = blade.getContext('2d');
+        leafInk.font = 'bold 5px monospace';
+        for (let x = 2; x < 78; x += 3) {
+          const u = x / 78;
+          const mid = 32 - 25 * u - 10 * Math.sin(u * Math.PI);
+          const breadth = 9 * Math.sin(u * Math.PI);
+          for (let y = -breadth; y <= breadth; y += 4) {
+            leafInk.fillStyle = dark ? (y < 0 ? '#91aa99' : '#667f78') : (y < 0 ? '#708d72' : '#526d60');
+            leafInk.fillText(y < 0 ? ':' : '+', x, mid + y);
+          }
+        }
+        const clouds = document.createElement('canvas');
+        clouds.width = width + 64;
+        clouds.height = height;
+        const sky = clouds.getContext('2d');
+        sky.fillStyle = dark ? '#dbaaca' : '#fffcf3';
+        const banks = [[.13,.19,.22,.095],[.27,.15,.105,.064],[.93,.075,.19,.09],[.84,.12,.12,.065],[.48,.42,.09,.034]];
+        for (const [cx, cy, rx, ry] of banks) {
+          const w = rx * width, h = ry * height;
+          for (let y = -h; y < h; y += 6) {
+            for (let x = -w; x < w; x += 6) {
+              const u = x / w, v = y / h;
+              const profile = .72 + .14 * Math.sin(u * 8) + .13 * Math.cos(u * 13 + v);
+              const density = profile - u * u - v * v;
+              if (density <= 0) continue;
+              sky.globalAlpha = (dark ? .26 : .78) * Math.min(1, density * 3);
+              sky.beginPath();
+              sky.arc(cx * width + x + 32, cy * height + y, .6 + density * 1.8, 0, Math.PI * 2);
+              sky.fill();
+            }
+          }
+        }
+        const field = document.createElement('canvas');
+        field.width = width;
+        field.height = Math.ceil(height * .72) + 32;
+        const grass = field.getContext('2d');
+        for (let layer = 0; layer < 3; layer++) {
+          const horizon = x => 13 + layer * 22 + 10 * Math.sin(x / width * 6 + layer * 1.8);
+          grass.fillStyle = (dark ? ['#49474d','#384247','#263c3e'] : ['#cad1ac','#b1c39e','#93af92'])[layer];
+          grass.beginPath();
+          grass.moveTo(0, field.height);
+          for (let x = 0; x <= width + 3; x += 3) grass.lineTo(x, horizon(x));
+          grass.lineTo(width, field.height);
+          grass.fill();
+          grass.font = '10px monospace';
+          for (let x = 0; x < width; x += 5) {
+            grass.fillText(random(x + layer) > .5 ? '╵' : 'ˊ', x, horizon(x) + 2);
+          }
+        }
+        grass.font = '10px monospace';
+        for (let i = 0; i < width * field.height / 420; i++) {
+          const x = random(i + 300) * width, y = random(i + 3100) * field.height;
+          if (y < 70) continue;
+          const bud = random(i + 54) > .88;
+          grass.fillStyle = bud ? (dark ? '#d999ad' : '#884865') : (dark ? '#536765' : '#738f78');
+          grass.fillText(bud ? '⁕' : 'ˊ', x, y);
+        }
+        return { clouds, field, blade, wings: butterflyWings() };
+      }
+
+      function visitFlowers(t, blooms, delta) {
+        const settle = playing ? 1 - Math.exp(-delta / 210) : 1;
+        visitors.slice(0, compact ? 2 : 3).forEach((visitor, i) => {
+          const cycle = t / (9300 + i * 430) + .43 + i * 1.62;
+          const stop = Math.floor(cycle);
+          const phase = cycle - stop;
+          const from = blooms[stop % blooms.length];
+          const to = blooms[(stop + 1) % blooms.length];
+          const flight = ease((phase - .15) / .8);
+          const arc = Math.sin(flight * Math.PI);
+          let x = from.x + (to.x - from.x) * flight + arc * Math.sin(t * .0012 + i) * 15;
+          let y = from.y + (to.y - from.y) * flight - 8 - arc * Math.min(100, height * .14);
+          if (quiet) {
+            x = width * (.88 + .045 * Math.sin(t * .0005 + i * 2));
+            y = height * (.12 + i * .052) + Math.cos(t * .0007 + i) * 9;
+          } else if (t - lastPointer < 1600) {
+            const dx = x - targetX * width, dy = y - targetY * height;
+            const distance = Math.hypot(dx, dy);
+            const strength = ease(1 - distance / 145) * ease((1600 - t + lastPointer) / 500);
+            x += dx / Math.max(1, distance) * 68 * strength;
+            y += dy / Math.max(1, distance) * 68 * strength;
+          }
+          visitor.x = visitor.x === null ? x : visitor.x + (x - visitor.x) * settle;
+          visitor.y = visitor.y === null ? y : visitor.y + (y - visitor.y) * settle;
+          const wing = .3 + .7 * (.5 + .5 * Math.cos(t * (.004 + .005 * arc) + i * 2));
+          output.save();
+          output.translate(visitor.x, visitor.y);
+          output.rotate(-.24 + Math.sin(t * .001 + i) * .18);
+          const size = compact ? 1.65 : 2.15;
+          output.scale(wing * size, size);
+          output.imageSmoothingEnabled = false;
+          const moth = landscape.wings[i];
+          output.drawImage(moth, -moth.width / 2, -moth.height / 2);
+          output.restore();
+        });
+      }
+
+      function butterflyWings() {
+        const pattern = ['##           ##','##+         +##',' ##+*     *+## ','  #++*   *++#  ','   #++* *++#   ','    ##*|*##    ','   *++*|*++*   ','   *+* | *+*   ','    *     *    '];
+        const palettes = dark ? [['#fbd6bf','#f2a6aa'],['#ffe6a3','#e4b66b'],['#ebc9f2','#b6a2d8']]
+          : [['#a6456b','#d786a1'],['#996629','#d7a658'],['#79578b','#b997bd']];
+        return palettes.map(([edge, wing]) => {
+          const pixels = document.createElement('canvas');
+          pixels.width = pattern[0].length;
+          pixels.height = pattern.length;
+          const ink = pixels.getContext('2d');
+          pattern.forEach((row, y) => [...row].forEach((mark, x) => {
+            if (mark === ' ') return;
+            ink.fillStyle = mark === '+' ? wing : mark === '*' ? (dark ? '#ffeddb' : '#ffe7d1') : edge;
+            ink.fillRect(x, y, 1, 1);
+          }));
+          return pixels;
+        });
       }
 
       function size() {
@@ -216,6 +344,7 @@
         width = nextWidth;
         height = nextHeight;
         pixelRatio = nextRatio;
+        landscape = scenery();
         compact = nextCompact;
         base = nextBase;
         canvas.width = Math.ceil(width * pixelRatio);
@@ -226,7 +355,7 @@
         output.textBaseline = 'middle';
       }
 
-      function frame(t) {
+      function frame(t, delta = 0) {
         if (sizeDirty) {
           size();
           sizeDirty = false;
@@ -242,19 +371,24 @@
         }
 
         output.clearRect(0, 0, width, height);
+        const cameraY = meadowDepth * height;
+        output.drawImage(landscape.clouds, -32 + 18 * Math.sin(t * .00006), -cameraY * .18);
+        const fieldY = height * (compact ? .92 : .87) - cameraY * .50;
+        output.drawImage(landscape.field, 0, fieldY);
+        const blooms = [];
         flowers.forEach((sprite, i) => {
-          const sway = compact ? width * .12 : Math.min(width * .09, 118);
-          const rise = compact ? height * .055 : Math.min(height * .075, 74);
+          const sway = compact ? width * .032 : Math.min(width * .023, 32);
+          const rise = compact ? 5 : 12;
           const drift = Math.sin(t * .00009 + i * 2) * sway
             + Math.sin(t * .00016 + i * 3) * sway * .18;
           const lift = Math.cos(t * .00008 + i * 1.5) * rise
             + Math.sin(t * .00015 + i) * rise * .2;
-          const wind = (pointerX - .5) * .09 + Math.sin(t * .00018 + i) * .12;
+          let wind = (pointerX - .5) * .09 + Math.sin(t * .00018 + i) * .12;
           const bloom = .95 + .05 * Math.sin(t * .00036 + i * 1.7);
           const spriteWidth = sprite.width * bloom;
           const spriteHeight = sprite.height * bloom;
           const flowerX = sprite.x * width + drift;
-          const flowerY = sprite.y * height + lift;
+          const flowerY = sprite.y * height + lift - cameraY * sprite.y * .57;
           let pushX = 0, pushY = 0;
           for (const ripple of ripples) {
             const dx = flowerX - ripple.x * width;
@@ -264,18 +398,59 @@
             if (elapsed < 0 || elapsed > 1050 || distance > 620) continue;
             const wave = Math.sin(elapsed * .012) * Math.exp(-elapsed / 300) * (1 - distance / 720);
             const direction = distance ? 1 / distance : 0;
-            pushX += dx * direction * wave * 30;
-            pushY += dy * direction * wave * 30;
+            pushX += dx * direction * wave * 46;
+            pushY += dy * direction * wave * 25;
+            wind += wave * .18 * (dx < 0 ? -1 : 1);
           }
           output.save();
-          output.translate(flowerX + pushX, flowerY + pushY);
+          const tipX = flowerX + pushX, tipY = flowerY + pushY;
+          blooms.push({ x: tipX, y: tipY });
+          const rootX = sprite.x * width + sprite.width * .13;
+          const rootY = fieldY + 40 + i * 10;
+          output.strokeStyle = dark ? '#829488' : '#657f68';
+          output.lineWidth = compact ? 1.8 : 2.4;
+          output.setLineDash([1.4, 3]);
+          output.beginPath();
+          output.moveTo(rootX, rootY);
+          output.bezierCurveTo(rootX - 9, rootY - 30, tipX + 22, tipY + 30, tipX, tipY);
+          output.stroke();
+          for (const fraction of [.43, .69]) {
+            const u = 1 - fraction;
+            // The leaves meet the cubic stem at the same point as the stroke.
+            const x = u ** 3 * rootX + 3 * u * u * fraction * (rootX - 9)
+              + 3 * u * fraction ** 2 * (tipX + 22) + fraction ** 3 * tipX;
+            const y = u ** 3 * rootY + 3 * u * u * fraction * (rootY - 30)
+              + 3 * u * fraction ** 2 * (tipY + 30) + fraction ** 3 * tipY;
+            const length = Math.min(sprite.width * .24, Math.max(12, (rootY - tipY) * .28));
+            output.save();
+            output.translate(x, y);
+            output.scale(fraction < .5 ? -1 : 1, 1);
+            output.rotate(wind - .12);
+            output.drawImage(landscape.blade, 0, -length * .4, length, length * .45);
+            output.restore();
+          }
+          output.translate(tipX, tipY);
           output.rotate(wind);
           output.drawImage(sprite.image, -spriteWidth / 2, -spriteHeight / 2, spriteWidth, spriteHeight);
           output.restore();
         });
 
+        visitFlowers(t, blooms, delta);
+        droplets = droplets.filter(drop => t - drop.start < 800);
+        for (const drop of droplets) {
+          const age = (t - drop.start) / 800;
+          if (age < 0) continue;
+          output.fillStyle = dark ? '#cdeaff' : '#4b91ba';
+          output.globalAlpha = Math.min(1, age * 6) * (1 - age);
+          const y = drop.y * height - 80 + age * 96;
+          output.beginPath();
+          output.ellipse(drop.x * width + drop.offset, y, 2.2, 4, .2, 0, Math.PI * 2);
+          output.fill();
+        }
+        output.globalAlpha = 1;
         ripples = ripples.filter(ripple => t - ripple.start < 3200);
         for (const ripple of ripples) {
+          if (t < ripple.start) continue;
           const age = clamp((t - ripple.start) / 3200);
           const spread = 1 - (1 - age) ** 2;
           output.globalAlpha = .34 * (1 - age) ** 2;
@@ -300,13 +475,15 @@
       function tick(now) {
         animationId = null;
         if (document.hidden || disposed) return;
+        let delta = 0;
         if (playing) {
-          const delta = lastTick === null ? 0 : Math.min(now - lastTick, 50);
+          delta = lastTick === null ? 0 : Math.min(now - lastTick, 50);
           lastTick = now;
           time += delta;
+          meadowDepth += (targetDepth - meadowDepth) * (1 - Math.exp(-delta / 210));
           pointerX += (targetX - pointerX) * (1 - Math.exp(-delta / 160));
         }
-        frame(time);
+        frame(time, delta);
         if (playing) scheduleFrame();
       }
       function setPlaying(value) {
@@ -322,6 +499,7 @@
       function setTheme(value) {
         if (value === dark) return;
         dark = value;
+        landscape = scenery();
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         artworkDirty = true;
         scheduleFrame();
@@ -330,6 +508,7 @@
       document.getElementById('bloom').addEventListener('click', () => {
         time = preference.matches ? 3000 : 0;
         ripples = [];
+        droplets = [];
         setPlaying(true);
         scheduleFrame();
       });
@@ -341,20 +520,41 @@
         if (event.source !== window.parent || event.origin !== location.origin) return;
         const data = event.data;
         if (data?.type === 'garden-state') {
+          quiet = Boolean(data.quiet);
+          targetDepth = clamp(Number(data.depth) || 0);
+          if (!data.playing || preference.matches) meadowDepth = targetDepth;
+          scheduleFrame();
           setTheme(data.theme === 'dark');
           setPlaying(Boolean(data.playing));
         } else if (data?.type === 'garden-pointer') {
           targetX = clamp(Number(data.x) || 0);
+          targetY = clamp(Number(data.y) || 0);
+          lastPointer = time;
         } else if (data?.type === 'garden-ripple' && playing) {
-          ripples = [...ripples.slice(-4), { x: clamp(Number(data.x) || 0), y: clamp(Number(data.y) || 0), start: time }];
+          disturb(data.x, data.y);
           scheduleFrame();
         }
       });
+      function disturb(x, y) {
+        targetX = clamp(Number(x) || 0);
+        targetY = clamp(Number(y) || 0);
+        lastPointer = time;
+        ripples = [...ripples.slice(-4), { x: targetX, y: targetY, start: time + 500 }];
+        const drops = Array.from({ length: 7 }, (_, index) => ({
+          x: targetX, y: targetY, offset: (index - 3) * 7,
+          start: time + index * 45
+        }));
+        droplets = [...droplets.slice(-14), ...drops];
+      }
       if (!embedded) {
-        window.addEventListener('pointermove', e => { targetX = clamp(e.clientX / width); }, { passive: true });
+        window.addEventListener('pointermove', e => {
+          targetX = clamp(e.clientX / width);
+          targetY = clamp(e.clientY / height);
+          lastPointer = time;
+        }, { passive: true });
         window.addEventListener('pointerdown', e => {
           if (playing && !e.target.closest('button')) {
-            ripples = [...ripples.slice(-4), { x: e.clientX / width, y: e.clientY / height, start: time }];
+            disturb(e.clientX / width, e.clientY / height);
             scheduleFrame();
           }
         }, { passive: true });

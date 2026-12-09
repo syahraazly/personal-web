@@ -4,7 +4,7 @@
     <nav ref="navigation" id="primary-navigation" aria-label="Main navigation"
       :class="{ active: isMenuActive }" :inert="isMobile && !isMenuActive">
       <a v-for="item in menuItems" :key="item.section" :href="item.href"
-        :aria-current="activeSection === item.section ? 'page' : undefined"
+        :aria-current="activeSection === item.section ? 'location' : undefined"
         @click="closeMenu">{{ item.label }}</a>
     </nav>
     <div class="header-actions">
@@ -22,6 +22,7 @@
 </template>
 
 <script>
+
 export default {
   name: 'NavbarView',
   props: { isDark: Boolean, activeSection: { type: String, default: 'home' } },
