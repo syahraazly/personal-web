@@ -51,8 +51,8 @@
       const font = '7px "Courier New", monospace';
       const cellWidth = 5;
       // Back-to-front flower beds. Each entry places a bloom, sets its size and tilts its face.
-      const compactLayout = [[.04,.32,.43,-.7,.68],[.96,.29,.59,.5,.66],[.78,.16,.39,-.2,.72],[.59,.25,.91,.22,.86],[1,.89,.67,-.5,.76]];
-      const wideLayout = [[.49,.82,.34,-.6,.6],[.96,.54,.48,.6,.7],[.61,.61,.56,-.6,.68],[.86,.31,.59,-.35,.78],[.74,.48,1.04,.3,.84],[1,.82,.87,-.5,.72]];
+      const compactLayout = [[.06,.15,.52,-.7,.68],[.91,.18,.56,.5,.66],[.07,.73,.48,-.2,.72],[.93,.73,.59,.22,.86],[.5,.96,.47,-.5,.76]];
+      const wideLayout = [[.06,.21,.67,-.6,.7],[.94,.22,.67,.6,.7],[.12,.72,.72,-.6,.75],[.88,.72,.72,.3,.84],[.34,.91,.48,.4,.7],[.67,.92,.48,-.5,.72]];
       let landscape, meadowDepth = 0, targetDepth = 0;
       let width, height, pixelRatio, compact, base;
       let flowers = [], artworkDirty = true, sizeDirty = true;
@@ -60,7 +60,7 @@
       let dark = params.has('theme') ? params.get('theme') === 'dark' : colorPreference.matches;
       let wantsPlayback = !embedded && !params.has('t');
       let playing = wantsPlayback && !preference.matches;
-      let ripples = [], pointerX = .5, targetX = .5;
+      let ripples = [], droplets = [], pointerX = .5, targetX = .5;
       let targetY = .5, lastPointer = -Infinity, quiet = false;
       const visitors = Array.from({ length: 3 }, () => ({ x: null, y: null }));
       let disposed = false;
@@ -383,7 +383,7 @@
             + Math.sin(t * .00016 + i * 3) * sway * .18;
           const lift = Math.cos(t * .00008 + i * 1.5) * rise
             + Math.sin(t * .00015 + i) * rise * .2;
-          const wind = (pointerX - .5) * .09 + Math.sin(t * .00018 + i) * .12;
+          let wind = (pointerX - .5) * .09 + Math.sin(t * .00018 + i) * .12;
           const bloom = .95 + .05 * Math.sin(t * .00036 + i * 1.7);
           const spriteWidth = sprite.width * bloom;
           const spriteHeight = sprite.height * bloom;
@@ -398,8 +398,9 @@
             if (elapsed < 0 || elapsed > 1050 || distance > 620) continue;
             const wave = Math.sin(elapsed * .012) * Math.exp(-elapsed / 300) * (1 - distance / 720);
             const direction = distance ? 1 / distance : 0;
-            pushX += dx * direction * wave * 30;
-            pushY += dy * direction * wave * 30;
+            pushX += dx * direction * wave * 46;
+            pushY += dy * direction * wave * 25;
+            wind += wave * .18 * (dx < 0 ? -1 : 1);
           }
           output.save();
           const tipX = flowerX + pushX, tipY = flowerY + pushY;
@@ -435,8 +436,21 @@
         });
 
         visitFlowers(t, blooms, delta);
+        droplets = droplets.filter(drop => t - drop.start < 800);
+        for (const drop of droplets) {
+          const age = (t - drop.start) / 800;
+          if (age < 0) continue;
+          output.fillStyle = dark ? '#cdeaff' : '#4b91ba';
+          output.globalAlpha = Math.min(1, age * 6) * (1 - age);
+          const y = drop.y * height - 80 + age * 96;
+          output.beginPath();
+          output.ellipse(drop.x * width + drop.offset, y, 2.2, 4, .2, 0, Math.PI * 2);
+          output.fill();
+        }
+        output.globalAlpha = 1;
         ripples = ripples.filter(ripple => t - ripple.start < 3200);
         for (const ripple of ripples) {
+          if (t < ripple.start) continue;
           const age = clamp((t - ripple.start) / 3200);
           const spread = 1 - (1 - age) ** 2;
           output.globalAlpha = .34 * (1 - age) ** 2;
@@ -494,6 +508,7 @@
       document.getElementById('bloom').addEventListener('click', () => {
         time = preference.matches ? 3000 : 0;
         ripples = [];
+        droplets = [];
         setPlaying(true);
         scheduleFrame();
       });
@@ -524,7 +539,12 @@
         targetX = clamp(Number(x) || 0);
         targetY = clamp(Number(y) || 0);
         lastPointer = time;
-        ripples = [...ripples.slice(-4), { x: targetX, y: targetY, start: time }];
+        ripples = [...ripples.slice(-4), { x: targetX, y: targetY, start: time + 500 }];
+        const drops = Array.from({ length: 7 }, (_, index) => ({
+          x: targetX, y: targetY, offset: (index - 3) * 7,
+          start: time + index * 45
+        }));
+        droplets = [...droplets.slice(-14), ...drops];
       }
       if (!embedded) {
         window.addEventListener('pointermove', e => {

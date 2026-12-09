@@ -1,28 +1,36 @@
 <template>
   <div class="site-shell">
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <LilyGarden :is-dark="isDark" :active="gardenVisible" :depth="gardenDepth" :quiet="writing" :paused="reducedMotion" />
-    <Navbar :progress="readingProgress" :is-dark="isDark" :active-section="activeSection" @toggle-theme="toggleTheme" />
-    <ReadingLily class="reading-growth" :progress="readingProgress" :is-dark="isDark" />
+    <LilyGarden ref="garden" :is-dark="isDark" :active="gardenVisible" :depth="gardenDepth" :quiet="writing" :interactive="activeSection === 'home' || activeSection === 'contact'" :paused="reducedMotion" />
+    <div v-if="activeSection === 'project' || activeSection === 'experience'" class="reading-butterflies" aria-hidden="true">
+      <span class="garden-butterfly garden-butterfly-one"></span>
+      <span class="garden-butterfly garden-butterfly-two"></span>
+    </div>
+    <Navbar :is-dark="isDark" :active-section="activeSection" @toggle-theme="toggleTheme" />
     <main id="main-content" ref="main" tabindex="-1">
       <div class="garden-opening">
         <Home />
         <div class="garden-footer">
+          <button v-if="!reducedMotion" class="garden-hint" type="button" @click="$refs.garden.waterGarden()">Water the lilies <span aria-hidden="true">✧</span></button>
           <a class="garden-hint" href="#project">Scroll to my work <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       <div class="reading-sections">
-        <Project />
-        <Experience />
+        <div class="projects-section">
+          <Project />
+        </div>
+        <div class="experience-section">
+          <Experience />
+        </div>
       </div>
       <div class="garden-contact" @focusin="writing = $event.target.matches('input, textarea')" @focusout="writing = false">
         <Contact />
+        <footer class="site-footer">
+          <a href="#home">Back to the garden ↑</a>
+          <span>Syahra Zulya Shania Maghfiroh</span>
+        </footer>
       </div>
     </main>
-    <footer class="site-footer">
-      <a href="#home">Back to the garden ↑</a>
-      <span>Syahra Zulya Shania Maghfiroh</span>
-    </footer>
   </div>
 </template>
 
@@ -33,14 +41,13 @@ import Home from '../components/Home.vue';
 import Experience from '../components/Experience.vue';
 import Project from '../components/Project.vue';
 import Contact from '../components/Contact.vue';
-import ReadingLily from '../components/ReadingLily.vue';
 
 export default {
   name: 'PortfolioView',
-  components: { Navbar, LilyGarden, Home, Experience, Project, Contact, ReadingLily },
+  components: { Navbar, LilyGarden, Home, Experience, Project, Contact },
   data() {
     return { isDark: localStorage.getItem('syahraazly-theme') !== 'light', activeSection: 'home',
-      writing: false, readingProgress: 0, gardenVisible: true, gardenDepth: 0, reducedMotion: false, frame: null };
+      writing: false, gardenVisible: true, gardenDepth: 0, reducedMotion: false, frame: null };
   },
   created() {
     this.applyTheme();
@@ -88,13 +95,8 @@ export default {
       this.activeSection = visible.length ? visible[visible.length - 1].id : 'home';
       const home = bounds[0];
       const contact = bounds[bounds.length - 1];
-      const project = bounds.find((_, index) => this.sections[index].id === 'project');
-      const experience = bounds.find((_, index) => this.sections[index].id === 'experience');
-      const growthStart = project.top + project.height * .55;
-      const growthEnd = experience.top + experience.height * .55;
-      const progress = Math.min(1, Math.max(0, (growthStart - viewport * .6) / Math.max(1, growthStart - growthEnd)));
-      this.readingProgress = this.reducedMotion ? Math.floor(progress * 4) / 4 : Math.round(progress * 100) / 100;
-      this.gardenVisible = home.bottom > 0 || contact.top < viewport;
+      const activeReading = ['project', 'experience'].includes(this.activeSection);
+      this.gardenVisible = home.bottom > 0 || contact.top < viewport || activeReading;
       this.gardenDepth = this.reducedMotion ? 0 :
         Math.min(1, Math.max(0, -home.top / Math.min(home.height, viewport)));
     },

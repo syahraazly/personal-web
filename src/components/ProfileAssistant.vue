@@ -56,7 +56,7 @@ export default {
       if (matches(['skill', 'stack', 'strength', 'technology', 'keahlian'])) return 'My work spans user research, concept validation, requirements analysis, feature prioritization, scope management, stakeholder coordination, and QA. My technical background includes JavaScript, Vue.js, Laravel, REST APIs, databases, Swift, SwiftUI, and Git.';
       if (matches(['product', 'project', 'ios', 'academy', 'apple', 'proyek', 'belajar'])) return 'At Apple Developer Academy I’ve contributed to six digital products across discovery, research, concept validation, development, and delivery. Selected work includes RelaOne, Mori-chan, SARAS, and FitChick. My earlier engineering work includes Octomobile Portal, SALMA, and iHLD.';
       if (matches(['experience', 'company', 'career', 'pengalaman', 'perusahaan'])) return 'I work across iOS development, product management, and product research at Apple Developer Academy. Previously, I delivered telecommunications software at Telkomsigma, banking frontend features at Infosys Solusi Terpadu, and development and QA work at Artcak Teknologi Indonesia.';
-      if (matches(['contact', 'email', 'linkedin', 'hubungi'])) return 'You can reach me at syahraazly@gmail.com or linkedin.com/in/syahraazly. My latest CV and portfolio are linked above.';
+      if (matches(['contact', 'email', 'linkedin', 'hubungi'])) return 'You can reach me at syahraazly@gmail.com or linkedin.com/in/syahraazly. My latest CV is linked above, and my projects are in Selected work.';
       return 'I can answer questions about my experience, product work, skills, collaboration, or target roles. For anything more specific, please email syahraazly@gmail.com.';
     }
   }

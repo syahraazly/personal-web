@@ -8,7 +8,7 @@
 <script>
 export default {
   name: 'LilyGarden',
-  props: { isDark: Boolean, paused: Boolean, active: Boolean, depth: Number, quiet: Boolean },
+  props: { isDark: Boolean, paused: Boolean, active: Boolean, depth: Number, quiet: Boolean, interactive: Boolean },
   data() {
     return {
       source: `/lily-garden.html?embed=1&theme=${this.isDark ? 'dark' : 'light'}`,
@@ -52,12 +52,16 @@ export default {
       });
     },
     handlePointer(event) {
-      if (!this.active || this.paused) return;
+      if (!this.active || this.paused || !this.interactive) return;
       this.pendingPointer = { x: event.clientX / window.innerWidth, y: event.clientY / window.innerHeight };
       this.scheduleFrame();
     },
+    waterGarden() {
+      if (!this.active || this.paused || !this.interactive) return;
+      this.post({ type: 'garden-ripple', x: window.innerWidth < 700 ? .91 : .88, y: window.innerWidth < 700 ? .18 : .72 });
+    },
     handleRipple(event) {
-      if (!this.active || this.paused || event.target.closest('a, button, summary, nav')) return;
+      if (!this.active || this.paused || !this.interactive || event.target.closest('a, button, summary, nav')) return;
       this.post({ type: 'garden-ripple', x: event.clientX / window.innerWidth, y: event.clientY / window.innerHeight });
     }
   }

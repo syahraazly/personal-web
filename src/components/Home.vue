@@ -13,8 +13,6 @@
         <span aria-hidden="true">/</span>
         <a :href="careerLinks.cv" target="_blank" rel="noopener noreferrer"><span class="bio-ink">CV</span></a>
         <span aria-hidden="true">/</span>
-        <a :href="careerLinks.portfolio" target="_blank" rel="noopener noreferrer"><span class="bio-ink">Portfolio</span></a>
-        <span aria-hidden="true">/</span>
         <a href="https://www.linkedin.com/in/syahraazly" target="_blank" rel="noopener noreferrer"><span class="bio-ink">LinkedIn</span></a>
         <span aria-hidden="true">/</span>
         <a href="mailto:syahraazly@gmail.com"><span class="bio-ink">Email</span></a>
