@@ -538,3 +538,12 @@ main { min-height: 100svh; }
 @keyframes butterfly-wing-left { from { transform: rotate(-25deg) scaleX(1); } to { transform: rotate(-25deg) scaleX(.4); } }
 @keyframes butterfly-wing-right { from { transform: scaleX(-1) rotate(-25deg); } to { transform: scaleX(-.4) rotate(-25deg); } }
 @media (prefers-reduced-motion: reduce) { .reading-butterflies { display: none; } }
+
+/* Custom multiplayer-style cursor (UserCursor.vue) */
+html.custom-cursor, html.custom-cursor * { cursor: none !important; }
+.user-cursor { position: fixed; inset: 0; z-index: 10000; pointer-events: none; }
+.user-cursor-arrow, .user-cursor-label { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 140ms ease; will-change: transform, opacity; }
+.user-cursor-arrow { display: block; overflow: visible; transform-origin: 0 0; }
+.user-cursor-arrow path { fill: var(--primary); stroke: rgb(0 0 0 / .18); stroke-width: .6; stroke-linejoin: round; }
+.user-cursor-label { padding: 5px 10px; border-radius: 999px; color: var(--background); background: var(--primary); box-shadow: 0 4px 12px rgb(0 0 0 / .12), 0 1px 2px rgb(0 0 0 / .08); font-size: 12px; font-weight: 600; line-height: 1.1; letter-spacing: .1px; white-space: nowrap; user-select: none; transform-origin: 0 50%; }
+.user-cursor-arrow.visible, .user-cursor-label.visible { opacity: 1; }
