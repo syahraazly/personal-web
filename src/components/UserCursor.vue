@@ -96,7 +96,8 @@ export default {
       s.ay.target = s.ly.target = y;
       const speed = Math.min(1, Math.abs(vx) / 1500);
       s.tilt.target = this.motionQuery.matches ? 0 : Math.sign(vx) * speed * this.tiltStrength;
-      this.visible = true;
+      // Surfaces like the drawboard canvas keep their own native cursor.
+      this.visible = !event.target.closest?.('[data-native-cursor]');
       this.schedule();
     },
     onDown() { this.springs.scale.target = this.pressScale; this.schedule(); },

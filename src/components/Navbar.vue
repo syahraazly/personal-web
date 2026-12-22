@@ -36,6 +36,7 @@ export default {
         { label: 'Home', href: '#home', section: 'home' },
         { label: 'Selected work', href: '#project', section: 'project' },
         { label: 'Experience', href: '#experience', section: 'experience' },
+        { label: 'Draw', href: '#drawboard', section: 'drawboard' },
         { label: 'Contact', href: '#contact', section: 'contact' }
       ]
     };
