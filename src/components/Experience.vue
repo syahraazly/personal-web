@@ -38,22 +38,7 @@
     <section class="volunteer-experience" aria-labelledby="volunteer-heading">
       <h2 id="volunteer-heading">Volunteer experience</h2>
       <p>I support event operations and help participants throughout workshops.</p>
-      <div class="volunteer-collection">
-        <div class="volunteer-entries">
-          <article v-for="event in volunteerEvents" :key="event.organization + event.year + event.role" class="volunteer-entry">
-            <button class="volunteer-photo" type="button" :aria-label="`Enlarge photo: ${event.organization}, ${event.year}, ${event.role}`" @click="openPhoto(event)">
-              <img :src="event.photo.src" :alt="event.photo.alt" :width="event.photo.width" :height="event.photo.height" loading="lazy" />
-              <span class="volunteer-photo-zoom" aria-hidden="true">↗</span>
-            </button>
-            <div class="volunteer-caption">
-              <p class="entry-date">{{ event.year }}</p>
-              <h3>{{ event.organization }}</h3>
-              <p class="entry-role">{{ event.role }}</p>
-            </div>
-          </article>
-        </div>
-        <div class="volunteer-pot" aria-hidden="true"><span></span></div>
-      </div>
+      <VolunteerDeck :events="volunteerEvents" />
       <div class="volunteer-responsibilities">
         <div>
           <h3>Registration</h3>
@@ -65,35 +50,23 @@
         </div>
       </div>
     </section>
-    <Teleport to="body">
-      <dialog ref="photoDialog" class="photo-dialog" aria-labelledby="volunteer-photo-title" @close="selectedPhoto = null" @click.self="$refs.photoDialog.close()">
-        <div v-if="selectedPhoto" class="photo-dialog-content">
-          <div class="photo-dialog-header">
-            <div>
-              <h2 id="volunteer-photo-title">{{ selectedPhoto.organization }}</h2>
-              <p>{{ selectedPhoto.role }} · {{ selectedPhoto.year }}</p>
-            </div>
-            <button type="button" class="photo-dialog-close" autofocus @click="$refs.photoDialog.close()">Close <span aria-hidden="true">×</span></button>
-          </div>
-          <img :src="selectedPhoto.photo.src" :alt="selectedPhoto.photo.alt" :width="selectedPhoto.photo.width" :height="selectedPhoto.photo.height" />
-        </div>
-      </dialog>
-    </Teleport>
   </section>
 </template>
 
 <script>
+import VolunteerDeck from './VolunteerDeck.vue';
+
 export default {
   name: 'AppExperience',
+  components: { VolunteerDeck },
   data() {
     return {
-      selectedPhoto: null,
       volunteerEvents: [
-        { organization: 'Google Developer Groups Bogor', year: '2026', role: 'Facilitator', photo: { src: '/volunteer/gdg-bogor-facilitator-2026.jpg', alt: 'Group photo at DevFest Bogor 2026', width: 1400, height: 787 } },
-        { organization: 'Google Developer Groups Bogor', year: '2025', role: 'Facilitator', photo: { src: '/volunteer/gdg-bogor-facilitator-2025.jpg', alt: 'Group photo at Google I/O Extended Bogor', width: 787, height: 1400 } },
-        { organization: 'Google Developer Groups Bogor', year: '2025', role: 'Registration volunteer', photo: { src: '/volunteer/gdg-bogor-registration-2025.jpg', alt: 'Photo at DevFest Bogor 2025', width: 788, height: 1400 } },
-        { organization: 'Google Developer Groups Jakarta', year: '2025', role: 'Facilitator', photo: { src: '/volunteer/gdg-jakarta-facilitator-2025.jpg', alt: 'Group photo at DevFest Jakarta 2025', width: 1049, height: 1400 } },
-        { organization: 'AWS Community Day Indonesia', year: '2025', role: 'Registration volunteer', photo: { src: '/volunteer/aws-registration-2025.jpg', alt: 'Group photo at AWS Community Day Indonesia 2025', width: 1050, height: 1400 } }
+        { organization: 'Google Developer Groups Bogor', year: '2026', role: 'Facilitator', label: 'DevFest Bogor ’26', photo: { src: '/volunteer/gdg-bogor-facilitator-2026.jpg', alt: 'Group photo at DevFest Bogor 2026', width: 1400, height: 787 } },
+        { organization: 'Google Developer Groups Bogor', year: '2025', role: 'Facilitator', label: 'I/O Extended Bogor ’25', photo: { src: '/volunteer/gdg-bogor-facilitator-2025.jpg', alt: 'Group photo at Google I/O Extended Bogor', width: 787, height: 1400 } },
+        { organization: 'Google Developer Groups Bogor', year: '2025', role: 'Registration volunteer', label: 'DevFest Bogor ’25', photo: { src: '/volunteer/gdg-bogor-registration-2025.jpg', alt: 'Photo at DevFest Bogor 2025', width: 788, height: 1400 } },
+        { organization: 'Google Developer Groups Jakarta', year: '2025', role: 'Facilitator', label: 'DevFest Jakarta ’25', photo: { src: '/volunteer/gdg-jakarta-facilitator-2025.jpg', alt: 'Group photo at DevFest Jakarta 2025', width: 1049, height: 1400 } },
+        { organization: 'AWS Community Day Indonesia', year: '2025', role: 'Registration volunteer', label: 'AWS Community Day ’25', photo: { src: '/volunteer/aws-registration-2025.jpg', alt: 'Group photo at AWS Community Day Indonesia 2025', width: 1050, height: 1400 } }
       ],
       jobs: [
         {
@@ -136,12 +109,6 @@ export default {
         }
       ]
     };
-  },
-  methods: {
-    openPhoto(event) {
-      this.selectedPhoto = event;
-      this.$nextTick(() => this.$refs.photoDialog.showModal());
-    }
   }
 };
 </script>
