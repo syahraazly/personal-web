@@ -60,27 +60,43 @@ export default {
       };
       this.last = null;
       this.frameId = null;
-      document.documentElement.classList.add('custom-cursor');
-      window.addEventListener('mousemove', this.onMove, { passive: true });
-      window.addEventListener('mousedown', this.onDown);
-      window.addEventListener('mouseup', this.onUp);
+      this.nativeDrag = false;
+      this.syncRootClass();
+      // Pointer events keep arriving even when a surface (the drawboard canvas) calls
+      // preventDefault on pointerdown, which suppresses the legacy mouse events.
+      window.addEventListener('pointermove', this.onMove, { passive: true });
+      window.addEventListener('pointerdown', this.onDown);
+      window.addEventListener('pointerup', this.onUp);
+      window.addEventListener('pointercancel', this.onUp);
       document.addEventListener('mouseleave', this.onLeave);
       document.addEventListener('mouseenter', this.onEnter);
+      document.addEventListener('fullscreenchange', this.syncRootClass);
     },
     detach() {
       if (!this.enabled) return;
       this.enabled = false;
       this.visible = false;
-      document.documentElement.classList.remove('custom-cursor');
-      window.removeEventListener('mousemove', this.onMove);
-      window.removeEventListener('mousedown', this.onDown);
-      window.removeEventListener('mouseup', this.onUp);
+      document.documentElement.classList.remove('custom-cursor', 'native-cursor-drag');
+      window.removeEventListener('pointermove', this.onMove);
+      window.removeEventListener('pointerdown', this.onDown);
+      window.removeEventListener('pointerup', this.onUp);
+      window.removeEventListener('pointercancel', this.onUp);
       document.removeEventListener('mouseleave', this.onLeave);
       document.removeEventListener('mouseenter', this.onEnter);
+      document.removeEventListener('fullscreenchange', this.syncRootClass);
       if (this.frameId !== null) cancelAnimationFrame(this.frameId);
       this.frameId = null;
     },
+    syncRootClass() {
+      // A fullscreen element hides this overlay, so hand control back to the native cursor.
+      const root = document.documentElement;
+      const fullscreen = !!document.fullscreenElement;
+      root.classList.toggle('custom-cursor', !fullscreen);
+      root.classList.toggle('native-cursor-drag', this.nativeDrag && !fullscreen);
+      if (fullscreen) this.visible = false;
+    },
     onMove(event) {
+      if (event.pointerType === 'touch' || document.fullscreenElement) return;
       const { clientX: x, clientY: y } = event;
       const now = performance.now();
       const s = this.springs;
@@ -96,12 +112,34 @@ export default {
       s.ay.target = s.ly.target = y;
       const speed = Math.min(1, Math.abs(vx) / 1500);
       s.tilt.target = this.motionQuery.matches ? 0 : Math.sign(vx) * speed * this.tiltStrength;
-      // Surfaces like the drawboard canvas keep their own native cursor.
-      this.visible = !event.target.closest?.('[data-native-cursor]');
+      // Surfaces like the drawboard canvas keep their own native cursor, including for a
+      // stroke that started there and was dragged off it.
+      this.visible = !this.nativeDrag && !this.isNativeSurface(event.target);
       this.schedule();
     },
-    onDown() { this.springs.scale.target = this.pressScale; this.schedule(); },
-    onUp() { this.springs.scale.target = 1; this.schedule(); },
+    isNativeSurface(target) {
+      return !!target?.closest?.('[data-native-cursor]');
+    },
+    onDown(event) {
+      if (event.pointerType === 'touch') return;
+      if (this.isNativeSurface(event.target)) {
+        this.nativeDrag = true;
+        this.visible = false;
+        this.syncRootClass();
+      }
+      this.springs.scale.target = this.pressScale;
+      this.schedule();
+    },
+    onUp(event) {
+      if (event.pointerType === 'touch') return;
+      if (this.nativeDrag) {
+        this.nativeDrag = false;
+        this.syncRootClass();
+        this.visible = !this.isNativeSurface(document.elementFromPoint(event.clientX, event.clientY));
+      }
+      this.springs.scale.target = 1;
+      this.schedule();
+    },
     onEnter() { if (this.last) this.visible = true; },
     onLeave() {
       this.visible = false;
