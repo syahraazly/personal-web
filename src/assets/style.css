@@ -585,7 +585,7 @@ html.custom-cursor [data-native-cursor], html.native-cursor-drag, html.native-cu
 
 /* Volunteer photos fanned like prints on an arc (VolunteerDeck.vue) */
 .volunteer-deck { --card: clamp(200px, 27vw, 300px); margin-top: 28px; }
-.volunteer-arc { position: relative; height: calc(var(--card) * 1.8); overflow: hidden; overflow: clip; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.volunteer-arc { position: relative; isolation: isolate; height: calc(var(--card) * 1.8); overflow: hidden; overflow: clip; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
 .volunteer-print { position: absolute; top: 42%; left: 50%; width: var(--card); padding: calc(var(--card) * .05) calc(var(--card) * .05) 0; color: #3a2c33; background: #fffdf9; border: 0; border-radius: 3px; text-align: center; box-shadow: 0 1px 1px rgb(39 21 4 / .19), 0 2px 4px rgb(39 21 4 / .09), 0 9px 19px -4px rgb(55 35 9 / .15), 0 20px 45px -15px rgb(74 52 28 / .1); will-change: transform; }
 .print-frame { display: block; aspect-ratio: 1 / 1.08; overflow: hidden; background: #efe5e9; }
 .print-frame img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; filter: grayscale(calc(1 - var(--focus, 0))) sepia(calc((1 - var(--focus, 0)) * .25)); }
