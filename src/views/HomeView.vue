@@ -22,6 +22,7 @@
         <div class="experience-section">
           <Experience />
         </div>
+        <Drawboard />
       </div>
       <div class="garden-contact" @focusin="writing = $event.target.matches('input, textarea')" @focusout="writing = false">
         <Contact />
@@ -41,10 +42,11 @@ import Home from '../components/Home.vue';
 import Experience from '../components/Experience.vue';
 import Project from '../components/Project.vue';
 import Contact from '../components/Contact.vue';
+import Drawboard from '../components/Drawboard.vue';
 
 export default {
   name: 'PortfolioView',
-  components: { Navbar, LilyGarden, Home, Experience, Project, Contact },
+  components: { Navbar, LilyGarden, Home, Experience, Project, Drawboard, Contact },
   data() {
     return { isDark: localStorage.getItem('syahraazly-theme') !== 'light', activeSection: 'home',
       writing: false, gardenVisible: true, gardenDepth: 0, reducedMotion: false, frame: null };

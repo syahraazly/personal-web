@@ -16,6 +16,16 @@ const routes = [{
         path: '/about',
         name: 'about',
         redirect: { path: '/', hash: '#experience' }
+    },
+    {
+        path: '/drawboard',
+        name: 'drawboard',
+        component: () => import('../views/DrawboardView.vue')
+    },
+    {
+        path: '/drawboard/gallery',
+        name: 'drawboard-gallery',
+        component: () => import('../views/DrawboardGallery.vue')
     }
 ]
 

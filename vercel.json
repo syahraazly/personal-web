@@ -1,5 +1,22 @@
 {
   "rewrites": [
-    { "source": "/projects/:category/:slug", "destination": "/index.html" }
+    {
+      "source": "/projects/:category/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/drawboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/drawboard/gallery",
+      "destination": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/keep-alive",
+      "schedule": "0 3 * * *"
+    }
   ]
 }
