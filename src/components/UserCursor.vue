@@ -17,10 +17,21 @@ const TILT = { k: 200, c: 24, m: .6 };
 
 const spring = value => ({ x: value, v: 0, target: value });
 
+// Integrate in fixed small steps: one big step per slow frame makes the stiff arrow
+// spring unstable below ~45fps, and it flies off screen leaving only the label.
+const SUBSTEP = 1 / 240;
+
 function step(s, cfg, dt) {
-  const a = (-cfg.k * (s.x - s.target) - cfg.c * s.v) / cfg.m;
-  s.v += a * dt;
-  s.x += s.v * dt;
+  for (let left = dt; left > 0; left -= SUBSTEP) {
+    const h = Math.min(SUBSTEP, left);
+    const a = (-cfg.k * (s.x - s.target) - cfg.c * s.v) / cfg.m;
+    s.v += a * h;
+    s.x += s.v * h;
+  }
+  if (!Number.isFinite(s.x) || !Number.isFinite(s.v)) {
+    s.x = s.target;
+    s.v = 0;
+  }
 }
 
 const settled = s => Math.abs(s.x - s.target) < .01 && Math.abs(s.v) < .01;
