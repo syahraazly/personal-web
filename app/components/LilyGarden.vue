@@ -25,12 +25,12 @@ export default {
   },
   mounted() {
     window.addEventListener('pointermove', this.handlePointer, { passive: true });
-    window.addEventListener('pointerdown', this.handleRipple, { passive: true });
+    window.addEventListener('pointerdown', this.releaseButterflies, { passive: true });
     this.syncScene();
   },
   beforeUnmount() {
     window.removeEventListener('pointermove', this.handlePointer);
-    window.removeEventListener('pointerdown', this.handleRipple);
+    window.removeEventListener('pointerdown', this.releaseButterflies);
     if (this.frameId !== null) cancelAnimationFrame(this.frameId);
   },
   methods: {
@@ -56,13 +56,9 @@ export default {
       this.pendingPointer = { x: event.clientX / window.innerWidth, y: event.clientY / window.innerHeight };
       this.scheduleFrame();
     },
-    waterGarden() {
-      if (!this.active || this.paused || !this.interactive) return;
-      this.post({ type: 'garden-ripple', x: window.innerWidth < 700 ? .91 : .88, y: window.innerWidth < 700 ? .18 : .72 });
-    },
-    handleRipple(event) {
+    releaseButterflies(event) {
       if (!this.active || this.paused || !this.interactive || event.target.closest('a, button, summary, nav')) return;
-      this.post({ type: 'garden-ripple', x: event.clientX / window.innerWidth, y: event.clientY / window.innerHeight });
+      this.post({ type: 'garden-flutter', x: event.clientX / window.innerWidth, y: event.clientY / window.innerHeight });
     }
   }
 };
