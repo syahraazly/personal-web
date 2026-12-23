@@ -12,5 +12,5 @@ export const connectLinks = [
   { label: 'Email', icon: 'mdi-email-outline', href: 'mailto:syahraazly@gmail.com' },
   { label: 'LinkedIn', icon: 'mdi-linkedin', href: 'https://www.linkedin.com/in/syahraazly' },
   { label: 'GitHub', icon: 'mdi-github', href: 'https://github.com/syahraazly' },
-  { label: 'Instagram', icon: 'mdi-instagram', href: '' }
+  { label: 'Instagram', icon: 'mdi-instagram', href: 'https://www.instagram.com/syahraazly/' }
 ];
