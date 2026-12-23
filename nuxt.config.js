@@ -31,11 +31,7 @@ export default defineNuxtConfig({
         { property: 'og:image', content: `${SITE_URL}/lily-ascii-terang-1280.jpg` },
         { name: 'twitter:card', content: 'summary_large_image' }
       ],
-      link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/avatar-syahraazly.svg' },
-        { rel: 'icon', type: 'image/png', href: '/avatar-syahraazly.png' },
-        { rel: 'apple-touch-icon', href: '/avatar-syahraazly.png' }
-      ],
+      link: [{ rel: 'icon', type: 'image/png', href: '/avatar-syahraazly.png' }],
       script: [{ innerHTML: THEME_SCRIPT, tagPosition: 'head' }],
       noscript: [{ textContent: 'Most of this portfolio works without JavaScript; the photo booth and drawboard need it.' }]
     }
