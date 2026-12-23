@@ -10,26 +10,18 @@
     <main class="section drawboard-main">
       <p class="case-category">Gallery</p>
       <h1>Doodles about me</h1>
-      <p class="detail-purpose">Drawn by visitors to this site. If something here is unkind or inappropriate, report it and it will be taken down.</p>
+      <p class="detail-purpose">Drawings and photo booth prints from visitors to this site. Booth prints hang here once I approve them. If a drawing is unkind or inappropriate, report it and it will be taken down.</p>
 
       <p v-if="!ready" class="board-status">The gallery is not connected yet.</p>
       <p v-else-if="error" class="board-status" role="alert">{{ error }}</p>
-      <div v-else-if="loaded && !drawings.length" class="gallery-empty">
-        <p>No drawings yet. Be the first.</p>
+      <div v-else-if="loaded && !items.length" class="gallery-empty">
+        <p>Nothing on the line yet. Be the first.</p>
         <router-link to="/drawboard" class="resource-link">Draw something →</router-link>
       </div>
 
-      <ul v-if="drawings.length" class="drawing-grid">
-        <li v-for="drawing in drawings" :key="drawing.id" class="drawing-card">
-          <canvas :ref="el => paint(el, drawing)" :width="thumb.width" :height="thumb.height"
-            role="img" :aria-label="`Drawing by ${drawing.name || 'anonymous'}`"></canvas>
-          <div class="drawing-meta">
-            <span><strong>{{ drawing.name || 'anonymous' }}</strong> · {{ formatDate(drawing.created_at) }}</span>
-            <span v-if="reported.includes(drawing.id)" class="drawing-reported">Reported</span>
-            <button v-else type="button" class="drawing-report" @click="report(drawing)">Report</button>
-          </div>
-        </li>
-      </ul>
+      <div v-if="items.length" class="gallery-lines">
+        <PhotoLine v-for="(line, index) in lines" :key="index" :items="line" reportable :reported="reported" @report="report" />
+      </div>
 
       <button v-if="hasMore" type="button" class="garden-hint gallery-more" :disabled="loading" @click="load">
         {{ loading ? 'Loading…' : 'Load more' }}
@@ -41,23 +33,31 @@
 </template>
 
 <script>
-import { BOARD, drawboardReady, listDrawings, renderDrawing, reportDrawing } from '../data/drawboard';
+import { drawboardReady, listBoothPrints, listDrawings, reportDrawing } from '../data/drawboard';
+import PhotoLine from '../components/booth/PhotoLine.vue';
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 18;
+const PER_LINE = 6;
 const REPORTED_KEY = 'syahraazly-drawboard-reported';
 
 export default {
   name: 'DrawboardGallery',
+  components: { PhotoLine },
   data() {
     let reported = [];
     try { reported = JSON.parse(localStorage.getItem(REPORTED_KEY)) || []; } catch (error) { /* storage blocked */ }
     return {
-      ready: drawboardReady, drawings: [], reported, loaded: false, loading: false,
-      hasMore: false, error: '', status: '',
-      thumb: { width: BOARD.width / 3, height: BOARD.height / 3 }
+      ready: drawboardReady, items: [], reported, loaded: false, loading: false,
+      hasMore: false, error: '', status: '', offsets: { drawing: 0, booth: 0 }
     };
   },
-  created() { this.painted = new WeakSet(); },
+  computed: {
+    lines() {
+      const lines = [];
+      for (let i = 0; i < this.items.length; i += PER_LINE) lines.push(this.items.slice(i, i + PER_LINE));
+      return lines;
+    }
+  },
   mounted() {
     document.documentElement.dataset.theme = localStorage.getItem('syahraazly-theme') === 'light' ? 'light' : 'dark';
     document.title = 'Drawboard gallery | Syahra Zulya';
@@ -68,9 +68,18 @@ export default {
     async load() {
       this.loading = true;
       try {
-        const page = await listDrawings(this.drawings.length, PAGE_SIZE);
-        this.drawings = [...this.drawings, ...page.filter(item => !this.reported.includes(item.id))];
-        this.hasMore = page.length === PAGE_SIZE;
+        // Drawings and booth prints page separately, then merge newest first.
+        const [drawings, prints] = await Promise.all([
+          listDrawings(this.offsets.drawing, PAGE_SIZE),
+          listBoothPrints(this.offsets.booth, PAGE_SIZE)
+        ]);
+        this.offsets = { drawing: this.offsets.drawing + drawings.length, booth: this.offsets.booth + prints.length };
+        const incoming = [
+          ...drawings.filter(item => !this.reported.includes(item.id)).map(item => ({ ...item, kind: 'drawing' })),
+          ...prints.map(item => ({ ...item, kind: 'booth' }))
+        ];
+        this.items = [...this.items, ...incoming].sort((a, b) => b.created_at.localeCompare(a.created_at));
+        this.hasMore = drawings.length === PAGE_SIZE || prints.length === PAGE_SIZE;
       } catch (error) {
         this.error = 'Could not load the gallery right now.';
       } finally {
@@ -78,25 +87,21 @@ export default {
         this.loaded = true;
       }
     },
-    paint(canvas, drawing) {
-      if (!canvas || this.painted.has(canvas)) return;
-      this.painted.add(canvas);
-      renderDrawing(canvas, drawing);
-    },
-    async report(drawing) {
-      this.reported = [...this.reported, drawing.id];
+    async report(item) {
+      this.reported = [...this.reported, item.id];
       try { localStorage.setItem(REPORTED_KEY, JSON.stringify(this.reported)); } catch (error) { /* storage blocked */ }
       try {
-        await reportDrawing(drawing.id);
+        await reportDrawing(item.id);
         this.status = 'Thanks, the drawing was reported.';
       } catch (error) {
-        this.reported = this.reported.filter(id => id !== drawing.id);
+        this.reported = this.reported.filter(id => id !== item.id);
         this.status = 'Could not send the report. Try again in a moment.';
       }
-    },
-    formatDate(value) {
-      return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     }
   }
 };
 </script>
+
+<style scoped>
+.gallery-lines { display: flex; flex-direction: column; gap: 28px; margin-top: 40px; }
+</style>

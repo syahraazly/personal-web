@@ -10,10 +10,6 @@
     <main id="main-content" ref="main" tabindex="-1">
       <div class="garden-opening">
         <Home />
-        <div class="garden-footer">
-          <button v-if="!reducedMotion" class="garden-hint" type="button" @click="$refs.garden.waterGarden()">Water the lilies <span aria-hidden="true">✧</span></button>
-          <a class="garden-hint" href="#project">Scroll to my work <span aria-hidden="true">↓</span></a>
-        </div>
       </div>
       <div class="reading-sections">
         <div class="projects-section">
@@ -21,6 +17,9 @@
         </div>
         <div class="experience-section">
           <Experience />
+        </div>
+        <div class="skills-band">
+          <Skills />
         </div>
         <Drawboard />
       </div>
@@ -43,10 +42,11 @@ import Experience from '../components/Experience.vue';
 import Project from '../components/Project.vue';
 import Contact from '../components/Contact.vue';
 import Drawboard from '../components/Drawboard.vue';
+import Skills from '../components/Skills.vue';
 
 export default {
   name: 'PortfolioView',
-  components: { Navbar, LilyGarden, Home, Experience, Project, Drawboard, Contact },
+  components: { Navbar, LilyGarden, Home, Experience, Project, Skills, Drawboard, Contact },
   data() {
     return { isDark: localStorage.getItem('syahraazly-theme') !== 'light', activeSection: 'home',
       writing: false, gardenVisible: true, gardenDepth: 0, reducedMotion: false, frame: null };
@@ -112,3 +112,7 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.skills-band { background: var(--background); border-bottom: 1px solid var(--border); }
+</style>

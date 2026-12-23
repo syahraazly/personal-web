@@ -10,8 +10,22 @@
     <main class="section drawboard-main">
       <p class="case-category">Drawboard</p>
       <h1>Draw something about me</h1>
-      <p class="detail-purpose">A first impression, an inside joke, a tiny portrait. Whatever you post shows up in the gallery for everyone to see.</p>
+      <p class="detail-purpose">A first impression, an inside joke, a tiny portrait. Step into the photo booth or draw freely.</p>
 
+      <div class="drawboard-modes" role="radiogroup" aria-label="What would you like to make?">
+        <button v-for="item in modes" :key="item.id" type="button" class="mode-card" role="radio"
+          :aria-checked="mode === item.id" @click="mode = item.id">
+          <span class="mode-icon" aria-hidden="true"><v-icon size="26">{{ item.icon }}</v-icon></span>
+          <span class="mode-text">
+            <strong>{{ item.label }}</strong>
+            <span>{{ item.hint }}</span>
+          </span>
+        </button>
+      </div>
+
+      <PhotoBooth v-if="mode === 'booth'" />
+
+      <div v-show="mode === 'draw'">
       <div ref="desk" class="board-desk">
         <div class="board-toolbar" role="toolbar" aria-label="Drawing tools">
           <div class="tool-group" role="radiogroup" aria-label="Paper">
@@ -71,6 +85,7 @@
           <router-link v-if="posted" to="/drawboard/gallery">See it in the gallery →</router-link>
         </p>
       </form>
+      </div>
     </main>
     <footer class="site-footer"><router-link to="/#contact">← Back home</router-link><span>Syahra Zulya Shania Maghfiroh</span></footer>
   </div>
@@ -78,20 +93,34 @@
 
 <script>
 import { BOARD, INKS, MAX_POINTS, PAPERS, PENS, drawboardReady, paintPaper, paintStroke, postDrawing } from '../data/drawboard';
+import PhotoBooth from '../components/booth/PhotoBooth.vue';
 
 const COOLDOWN_KEY = 'syahraazly-drawboard-posted';
 const COOLDOWN_MS = 30000;
 
 export default {
   name: 'DrawboardView',
+  components: { PhotoBooth },
   data() {
     return {
       board: BOARD, papers: PAPERS, pens: PENS, inks: INKS,
+      // The hero links open a mode directly with ?mode=booth or ?mode=draw.
+      mode: this.$route.query.mode === 'draw' ? 'draw' : 'booth',
+      modes: [
+        { id: 'booth', icon: 'mdi-camera-outline', label: 'Photo booth', hint: 'Four ASCII photos on a strip' },
+        { id: 'draw', icon: 'mdi-draw', label: 'Free drawing', hint: 'A blank sheet and a few pens' }
+      ],
       paper: 0, pen: 0, size: 6, color: INKS[0].value, artist: '',
       strokeCount: 0, pastCount: 0, futureCount: 0,
       posting: false, posted: false, fullscreen: false,
       status: drawboardReady ? '' : 'Posting is not connected yet, but you can still draw and download.'
     };
+  },
+  watch: {
+    // Keep the address in step with the chosen mode so it can be shared or reloaded.
+    mode(value) {
+      if (this.$route.query.mode !== value) this.$router.replace({ query: { ...this.$route.query, mode: value } });
+    }
   },
   computed: {
     canPost() { return drawboardReady && this.strokeCount > 0 && !this.posting; },
@@ -211,6 +240,7 @@ export default {
       this.futureCount = this.future.length;
     },
     onKey(event) {
+      if (this.mode !== 'draw') return;
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'z') return;
       if (event.target.matches('input, textarea')) return;
       event.preventDefault();
@@ -263,3 +293,21 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.drawboard-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 640px; margin-top: 28px; }
+.mode-card { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 6px; color: var(--muted); background: var(--surface); text-align: left; }
+.mode-card:hover { color: var(--text); border-color: var(--control-border); }
+.mode-card[aria-checked="true"] { color: var(--text); border-color: var(--primary); background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--primary); }
+.mode-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--primary); background: var(--surface-soft); }
+.mode-card[aria-checked="true"] .mode-icon { color: var(--background); background: var(--primary); }
+.mode-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
+.mode-text strong { font-size: .9375rem; }
+.mode-text span { font-size: .8125rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .mode-card, .mode-icon { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease; }
+}
+@media (max-width: 420px) {
+  .mode-card { flex-direction: column; align-items: flex-start; gap: 8px; min-height: 0; }
+}
+</style>

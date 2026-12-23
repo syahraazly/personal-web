@@ -110,3 +110,20 @@ export const postDrawing = drawing =>
 
 export const reportDrawing = id =>
   request('rpc/report_drawing', { method: 'POST', body: JSON.stringify({ drawing_id: id }) });
+
+// Booth prints Syahra approved for the site. If the table is not set up yet the
+// line still shows drawings, so a failed read counts as "none".
+export const listBoothPrints = (offset, limit) =>
+  request(`booth_prints?select=id,created_at,name,film,ascii,doodle&order=created_at.desc&offset=${offset}&limit=${limit}`)
+    .catch(() => []);
+
+// Hanging goes through /api/hang, which validates the print and stores it server-side.
+export async function hangPrint(print) {
+  const response = await fetch('/api/hang', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(print)
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || 'Could not hang it right now. Try again in a moment.');
+}

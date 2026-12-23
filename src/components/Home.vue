@@ -17,6 +17,14 @@
         <span aria-hidden="true">/</span>
         <a href="mailto:syahraazly@gmail.com"><span class="bio-ink">Email</span></a>
       </div>
+      <div class="hero-make" aria-label="Leave something for me">
+        <router-link class="garden-hint" :to="{ path: '/drawboard', query: { mode: 'booth' } }">
+          <v-icon size="18" aria-hidden="true">mdi-camera-outline</v-icon> Photo booth
+        </router-link>
+        <router-link class="garden-hint" :to="{ path: '/drawboard', query: { mode: 'draw' } }">
+          <v-icon size="18" aria-hidden="true">mdi-draw</v-icon> Draw something
+        </router-link>
+      </div>
     </div>
   </section>
 </template>
@@ -64,3 +72,9 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.hero-make { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.hero-make .garden-hint { gap: 8px; font-size: .875rem; }
+.hero-make .garden-hint .v-icon { color: var(--primary); }
+</style>
