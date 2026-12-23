@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 92 380 380" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 72 408 408" fill="none">
   <title>Syahra</title>
   <rect width="600" height="600" fill="#fff"/>
   <g stroke="#1c1c1c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
@@ -39,15 +39,4 @@
   <ellipse cx="343" cy="294" rx="12" ry="13" fill="#1c1c1c"/>
   <circle cx="261" cy="290" r="3.5" fill="#fff"/>
   <circle cx="347" cy="290" r="3.5" fill="#fff"/>
-  <!-- raised arm, the hand resting on the head -->
-  <g stroke="#1c1c1c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M-10 310 C40 280 112 236 168 196 L206 248 C152 294 82 350 -10 390 Z" fill="#dedad3"/>
-    <path d="M42 310 L70 360 M92 280 L120 328" stroke-width="6" opacity=".3"/>
-    <path d="M166 196 C178 160 198 128 228 110 C254 94 292 90 320 98 C332 104 332 120 318 124 C302 128 290 128 278 132 C294 136 306 142 304 154 C300 166 282 162 266 158 C250 172 228 208 206 248 Z" fill="#fff"/>
-    <path d="M278 132 C264 130 252 132 242 136 M266 158 C254 156 244 158 234 162" stroke-width="6"/>
-    <!-- watch -->
-    <path d="M152 186 L180 166 L216 216 L188 236 Z" fill="#2a2a2a" stroke-width="8"/>
-    <!-- ring -->
-    <path d="M302 104 L304 118" stroke="#e7b85a" stroke-width="7"/>
-  </g>
 </svg>
