@@ -1,18 +1,5 @@
 {
-  "rewrites": [
-    {
-      "source": "/projects/:category/:slug",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/drawboard",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/drawboard/gallery",
-      "destination": "/index.html"
-    }
-  ],
+  "framework": "nuxtjs",
   "crons": [
     {
       "path": "/api/keep-alive",
