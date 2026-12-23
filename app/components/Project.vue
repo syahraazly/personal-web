@@ -1,22 +1,43 @@
 <template>
   <section id="project" class="projects section" aria-labelledby="projects-heading">
     <div class="section-label">
-      <h2 id="projects-heading">Selected work</h2>
-      <div class="text-switch" role="group" aria-label="Filter projects">
-        <template v-for="(filter, index) in filters" :key="filter.id">
-          <span v-if="index" class="text-switch-sep" aria-hidden="true">/</span>
-          <button type="button" :aria-pressed="selectedCategory === filter.id" @click="selectedCategory = filter.id">{{ filter.label }}</button>
-        </template>
-      </div>
+      <h2 id="tools-heading">Tools I made for myself</h2>
     </div>
     <div class="pj-grid" style="--pj-backdrop: url(/lily-ascii-terang-1280.jpg)">
-      <NuxtLink v-for="project in visibleProjects" :key="project.title" class="pj-card" :to="project.to">
-        <span class="pj-media" :class="{ 'is-phone': project.phone }">
-          <img v-for="image in project.previews" :key="image.src" :src="image.src" alt="" :width="image.width" :height="image.height" loading="lazy" />
+      <article v-for="tool in tools" :key="tool.name" class="pj-card">
+        <span class="pj-media is-tool">
+          <img :src="tool.image.src" :alt="tool.image.alt" :width="tool.image.width" :height="tool.image.height" loading="lazy" />
         </span>
-        <h3>{{ project.title }}</h3>
-        <p>{{ project.tagline }}</p>
-      </NuxtLink>
+        <h3>{{ tool.name }}</h3>
+        <p>{{ tool.line }}</p>
+        <p class="tool-links">
+          <a :href="tool.repo" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <span aria-hidden="true">/</span>
+          <a :href="tool.releases" target="_blank" rel="noopener noreferrer">Download for Mac ↗</a>
+        </p>
+      </article>
+    </div>
+    <p class="tools-note">Native macOS apps in Swift. They are preview builds and not notarized by Apple yet, so macOS asks before the first launch.</p>
+
+    <div id="selected-work" class="section-block">
+      <div class="section-label">
+        <h2 id="projects-heading">Selected work</h2>
+        <div class="text-switch" role="group" aria-label="Filter projects">
+          <template v-for="(filter, index) in filters" :key="filter.id">
+            <span v-if="index" class="text-switch-sep" aria-hidden="true">/</span>
+            <button type="button" :aria-pressed="selectedCategory === filter.id" @click="selectedCategory = filter.id">{{ filter.label }}</button>
+          </template>
+        </div>
+      </div>
+      <div class="pj-grid" style="--pj-backdrop: url(/lily-ascii-terang-1280.jpg)">
+        <NuxtLink v-for="project in visibleProjects" :key="project.title" class="pj-card" :to="project.to">
+          <span class="pj-media" :class="{ 'is-phone': project.phone }">
+            <img v-for="image in project.previews" :key="image.src" :src="image.src" alt="" :width="image.width" :height="image.height" loading="lazy" />
+          </span>
+          <h3>{{ project.title }}</h3>
+          <p>{{ project.tagline }}</p>
+        </NuxtLink>
+      </div>
     </div>
 
     <div class="section-block" aria-labelledby="capabilities-heading">
@@ -44,6 +65,7 @@
 <script>
 import { engineeringProjects } from '../data/engineeringProjects';
 import { featuredProjects } from '../data/featuredProjects';
+import { tools } from '../data/tools';
 
 const slug = text => text.toLowerCase().replace(/\s+/g, '-');
 
@@ -76,6 +98,7 @@ export default {
   data() {
     return {
       selectedCategory: 'all',
+      tools,
       filters: [{ id: 'all', label: 'All' }, { id: 'software', label: 'Software' }, { id: 'pm', label: 'PM' }]
     };
   },
@@ -110,6 +133,12 @@ export default {
 .pj-card h3 { margin-top: 12px; font-size: .9375rem; font-weight: 700; line-height: 1.6; }
 .pj-card p { color: var(--muted); font-size: .8125rem; line-height: 1.6; }
 .pj-card:hover h3 { color: var(--primary); }
+/* The tool islands are black, wide shots, so they sit whole on the backdrop. */
+.pj-media.is-tool { padding: 9% 10%; }
+.tool-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: 4px; }
+.tool-links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); }
+.tool-links a:hover { color: var(--primary); }
+.tools-note { margin-top: 20px; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
 .pj-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
 @media (prefers-reduced-motion: no-preference) {
   .pj-media img { transition: transform 300ms var(--motion-ease-out); }
