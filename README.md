@@ -1,28 +1,43 @@
 # Syahra's portfolio
 
 Product & Project Management portfolio with a responsive pink ASCII lily garden,
-selected product and engineering work, and links to the latest CV and portfolio.
-Built with Vue 3. Visual direction is documented in [DESIGN.md](DESIGN.md).
+selected product and engineering work, a photo booth, and a drawboard.
+Built with Nuxt 4 (Vue 3). Visual direction is documented in [DESIGN.md](DESIGN.md).
 
-## Project setup
+## Rendering
+
+- `/` and `/projects/**` are server-rendered and prerendered at build time.
+- `/drawboard/gallery` is rendered per request and cached for 60 seconds.
+- `/drawboard` (photo booth and drawing board) renders only in the browser.
+- `server/api/hang.post.js` stores booth prints; `server/api/keep-alive.get.js` is the
+  daily Vercel Cron that keeps the Supabase project awake.
+
+## Setup
+
 ```
 npm install
 ```
 
-### Compiles and hot-reloads for development
+Create `.env.local` with the browser-side Supabase settings (see `.env.example`).
+`SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` are only needed in Vercel.
+
+### Develop
+
 ```
-npm run serve
+npm run dev
 ```
 
-### Compiles and minifies for production
+### Build and preview the production server
+
 ```
 npm run build
+npm run preview
 ```
 
-### Lints and fixes files
+### Lint
+
 ```
 npm run lint
 ```
 
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+Database setup lives in `supabase/drawboard.sql` and `supabase/booth.sql`.
