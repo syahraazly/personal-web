@@ -59,12 +59,14 @@ const productCards = featuredProjects.map(project => ({
 
 const developerCards = engineeringProjects.map(project => {
   const first = project.images[0];
+  const phone = first.height > first.width;
   return {
     title: project.title,
     category: project.context,
     tagline: project.tagline,
-    previews: [first],
-    phone: first.height > first.width,
+    // Phone screens sit side by side like the product cards; a wide screenshot fills the frame alone.
+    previews: phone ? project.images.slice(0, 3) : [first],
+    phone,
     to: `/projects/developer/${slug(project.title)}`
   };
 });

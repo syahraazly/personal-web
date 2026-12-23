@@ -6,7 +6,7 @@ export const engineeringProjects = [
     role: 'Frontend Developer · Backend support',
     summary: 'An internal control center and approval portal for operational requests and customer-facing features in Octomobile mobile banking.',
     contribution: 'Enhanced credit-card promotion management, configured card offerings, and built reporting and history views that trace requests through their workflows.',
-    stack: ['Vue.js', 'Spring Boot', 'Oracle DB'],
+    stack: ['Vue.js', 'Quasar', 'Spring Boot', 'Oracle DB'],
     access: 'Internal project',
     images: [{ src: '/octomobile-promotion.png', alt: 'Octomobile Portal promotion management screen', width: 1325, height: 631 }]
   },

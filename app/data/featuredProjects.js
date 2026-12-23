@@ -6,6 +6,7 @@ export const toolInfo = {
         Miro: { icon: 'miro', description: 'Research, planning, and team collaboration.' },
         Jira: { icon: 'jira', description: 'Task tracking and team coordination.' },
         WidgetKit: { icon: 'apple', description: 'Widgets for at-a-glance information.' },
+        HealthKit: { icon: 'apple', description: 'Health readings from the phone and watch.' },
         Affinity: { initial: 'A', description: 'Visual design and asset creation.' },
         Procreate: { initial: 'P', description: 'Illustration and artwork.' },
         UIKit: { icon: 'apple', description: 'iOS interface components.' },
@@ -26,25 +27,26 @@ export const featuredProjects = [
             { src: '/projects/saras-consultation.png', alt: 'SARAS checkup screen with notes and consultation options', width: 1206, height: 2622 },
             { src: '/projects/saras-checkup-detail.png', alt: 'SARAS checkup detail with logged symptoms, questions for the doctor and health readings', width: 1320, height: 2868 }
           ],
-          tools: ['Siri UI', 'Sketch', 'UserNotifications', 'Foundation Models', 'Miro', 'Jira', 'WidgetKit'],
+          tools: ['Siri UI', 'HealthKit', 'Sketch', 'UserNotifications', 'Foundation Models', 'Miro', 'Jira', 'WidgetKit'],
           purpose: 'A pregnancy companion that helps users prepare questions for checkups, keep visit notes organized, and follow daily care plans with Siri.',
-          summary: 'I contributed to problem exploration and product discussions, and helped the team revisit the experience before a user records a checkup.',
+          summary: 'I helped shape the problem and the user flow, kept the team going through a hard pivot, and carried the app through TestFlight and App Store submission.',
           release: {
             href: 'https://apps.apple.com/id/app/saras-pregnancy-companion/id6830544350',
             label: 'View on the App Store'
           },
           story: [
-            { title: 'Exploring the direction', text: 'Our team explored healthcare problems and interviewed pregnant women, midwives, and doctors. I proposed problem areas and participated in product discussions as the team moved toward a hands-free pregnancy assistant.' },
-            { title: 'The product challenge', text: 'The planned journey connected a consultation recording to a summary and daily plans. Without a recording, access to the core experience was limited. That dependency raised a question about the value available before a user supplied the input.' },
-            { title: 'My contribution', text: 'When the discussion affected the team’s motivation, I encouraged a brief break before we returned to what was still possible. I tried to make room for different perspectives while keeping our original objectives in view.' },
-            { title: 'Outcome and learning', text: 'Published on the App Store, SARAS brings together checkup preparation, consultation notes, daily care plans, and Siri access. I learned to examine prerequisites in a user journey and pay attention to team dynamics during uncertain product decisions. A remaining product question was what value to offer before a consultation recording was available.' }
+            { title: 'Why pregnancy', text: 'Everyone on the team cared about health, so we started by putting all our health worries on the table. SDG data on maternal deaths after childbirth gave us a direction. We interviewed five pregnant women, two midwives and an OB-GYN about what pregnancy is like day to day and where an app could actually help.' },
+            { title: 'Ideas we let go', text: 'An earlier health case I proposed didn’t fit the machine learning focus the team wanted for this challenge. Within pregnancy we tried two ideas before SARAS: checking whether skincare and makeup are safe, and activities for the first 1,000 days. Mothers trusted experience over an app for skincare, and a wrong answer there would be risky. The 1,000-day idea didn’t answer the problem we had found.' },
+            { title: 'The pivot', text: 'The first version of SARAS turned a recorded consultation into a daily plan. Without a recording the app could do nothing, and when we saw that, the team’s mood dropped. I suggested we step away for a while, then come back and talk through what was still possible. We looked for other data the phone could offer and added HealthKit, so SARAS could follow the mother’s condition without waiting for a recording.' },
+            { title: 'Running the change', text: 'A big change came late, after mentor feedback. I split the work by who already knew each part best, so the changes wouldn’t collide, and followed progress by testing the app as each piece landed. I also worked on the user flow and outreach, and set up CI/CD, TestFlight and the App Store submission, fixing conflicts up to the night of the upload.' },
+            { title: 'Outcome and learning', text: 'SARAS took 40 working days from research to the App Store, and we collected feedback at the showcase. So far it has been tested as a concept and with mothers who had already given birth, not yet by someone using it through a pregnancy. If you or someone you know is pregnant, I’d love to hear how it goes. I learned to come back to the goal when plans change, and to look after the team’s mood so we could still deliver on time.' }
           ]
         },
         {
           name: 'Mori-chan',
-          tagline: 'Perspective puzzle game, three chapters in ten days',
+          tagline: 'Perspective puzzle game, three chapters in seven days',
           category: 'Game Jam · Puzzle game',
-          role: 'Producer & Project Support',
+          role: 'Game Director & Producer',
           image: { src: '/projects/mori-chan.jpg', alt: 'Mori-chan game opening scene', caption: 'Mori-chan opening scene', width: 552, height: 1200 },
           screens: [
             { src: '/projects/mori-chan.jpg', alt: 'Mori-chan game opening scene', width: 552, height: 1200 },
@@ -52,18 +54,18 @@ export const featuredProjects = [
             { src: '/projects/morichan-map.png', alt: 'Mori Journey chapter map, with Chapter IV marked coming soon', width: 1206, height: 2622 }
           ],
           tools: ['Miro', 'Affinity', 'Procreate', 'UIKit', 'SpriteKit'],
-          purpose: 'A 2D perspective puzzle adventure where players move fragmented platforms to guide Mori home.',
-          summary: 'I coordinated tasks, priorities, and assets, contributed to development, and tested gameplay. Our team delivered three playable chapters in about ten days.',
+          purpose: 'A 2D perspective puzzle game about a quarter-life crisis, where players connect fragmented platforms to guide Mori home.',
+          summary: 'I directed the game, from the gameplay idea and flow to the story of each chapter, and set the timeline and priorities for a team of six during a seven-day game jam.',
           release: {
             href: 'https://testflight.apple.com/join/jVG67Nu5',
             label: 'Try on TestFlight'
           },
           story: [
-            { title: 'The game', text: 'Players shift perspective and connect fragmented platforms to create a path for Mori. Three chapters explore self, home, and connection across 15 levels.' },
-            { title: 'The constraint', text: 'We needed to bring development, visual design, and storytelling together within a short Game Jam timeline. Our inspiration came from a 3D game, and we chose a feasible 2D puzzle format for our team.' },
-            { title: 'My contribution', text: 'I helped keep task ownership and progress visible in the shared backlog, clarified asset needs, and followed up on development dependencies. I also contributed to implementation and gameplay testing.' },
-            { title: 'Scope and delivery', text: 'We discussed feature priorities against technical complexity, available capacity, and the deadline. I coordinated issue resolution, TestFlight preparation, and work toward a public showcase.' },
-            { title: 'Outcome and learning', text: 'The team delivered three playable chapters and presented the game at a showcase. I learned how small decisions about assets, mechanics, and dependencies shape delivery, and why scope discussions need to stay connected to the people doing the work.' }
+            { title: 'Why we joined', text: 'It was the last game jam of the year at Apple Developer Academy, and none of us were gamers. I put a team together without pushing anyone to finish. The goal was to have something we could keep building later.' },
+            { title: 'The idea', text: 'The theme was Compact, which we read as bringing disconnected things closer. A teammate who likes thinking games was playing Monument Valley, where you find the way out by changing perspective. I wanted that feeling, but the inspiration was 3D and we had seven days, so I kept it 2D and looked for obstacles that work in 2D: blocks of platforms that connect.' },
+            { title: 'Directing the game', text: 'There were six of us: two artists and three programmers, for the narrative, the gameplay and the ending. I directed the screens, where players go after onboarding, the game flow and the gameplay ideas. The three chapters follow a quarter-life crisis. I set that direction and decided with the team how complex each chapter should be, and pushed for flowers with five or six petals so each chapter had enough room to define its obstacles.' },
+            { title: 'Working apart', text: 'We were never in one place, and half the team was on leave. We held a checkpoint every day and worked together on Discord, and I asked about progress often. I kept the timeline and chose what we could still reach in the time left.' },
+            { title: 'Outcome and learning', text: 'We started with nothing to lose and finished three chapters, because ideas kept coming in those Discord sessions until we wanted to see it through. Mori-chan placed 15th overall out of 41 submissions. Raters liked the mood and the storytelling, and one called it “a very good and complete game”. Others found the controls awkward and sometimes unresponsive, which is the first thing I would fix. Running a remote team taught me to ask about progress early instead of waiting to hear.' }
           ]
         },
         {
@@ -79,17 +81,18 @@ export const featuredProjects = [
           ],
           tools: ['EventKit', 'SwiftUI', 'Miro', 'Sketch'],
           purpose: 'An iOS app that recommends volunteering opportunities based on a person’s schedule and interests.',
-          summary: 'I contributed to research, concept selection, and iOS development for an app that matches volunteers with opportunities based on their schedules and interests.',
+          summary: 'I built the calendar integration and everything around reminders, and took part in the research and product decisions, from the first interviews to TestFlight in about a month and a half.',
           release: {
             href: 'https://testflight.apple.com/join/gRmeSvpR',
             label: 'Try on TestFlight',
             demoNote: 'Demo uses dummy data.'
           },
           story: [
-            { title: 'The problem', text: 'Organizations described activities with too many volunteers alongside others with shortages. Volunteers also described participation around work and study. We narrowed our focus to availability and volunteer shortages.' },
-            { title: 'The product decision', text: 'We considered feedback, applicant screening, and availability-based matching. I questioned whether we were changing our problem definition to fit an appealing idea. The team chose matching because it addressed our selected availability problem.' },
-            { title: 'My contribution', text: 'I took part in research and product discussions and contributed as an iOS developer, from concept and prototype iteration through implementation and demonstration. The final product direction was a team decision.' },
-            { title: 'Outcome and learning', text: 'RelaOne became a volunteering recommendation app designed around schedules, interests, and participation preferences. We demonstrated the product; its effect on attendance or volunteer shortages has not been measured. I learned to judge ideas against the problem our research identified.' }
+            { title: 'Where it started', text: 'We kept seeing children selling on the street when they should have been at school. Asking parents directly felt too sensitive, so we turned to the organisations that work with these children. We interviewed Generation Girl, Pelita Sudut Kota, Human Initiative and Manggarai Ceria, plus about five volunteers.' },
+            { title: 'What we found', text: 'The organisations already had regular volunteers, yet some activities had too many and others too few. We chose the shortages. RelaOne recommends activities for times that are free in your calendar, and considers how you like to take part and what you want to contribute: concepts, visual design, communication or teaching.' },
+            { title: 'Ideas we weighed', text: 'Before RelaOne we proposed two other ideas to volunteers and foundation owners. One was a feedback app, because volunteers return to activities where they felt comfortable. The other was AI screening of applicants: one community received around 200 registrations for a space far too small, could not screen them, and went back to its regular volunteers. A mentor suggested CV screening, but we judged it didn’t answer the shortage we had found, so we stayed with RelaOne.' },
+            { title: 'My contribution', text: 'I built the calendar integration with EventKit that finds free time, and added reminders and everything connected to them. I also took part in the research, concept selection and prototype iterations.' },
+            { title: 'Outcome and learning', text: 'Testers responded well to the core idea: recommendations only land on time that is already free in the calendar. The demo runs on dummy data, and its effect on volunteer shortages hasn’t been measured. I learned that one pain point can have several fitting solutions, and that the choice has to come back to the problem the research found.' }
           ]
         }
       ];
