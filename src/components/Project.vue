@@ -9,7 +9,7 @@
       <button v-for="filter in filters" :key="filter.id" type="button" :aria-pressed="selectedCategory === filter.id"
         @click="selectedCategory = filter.id">{{ filter.label }}</button>
     </div>
-    <div class="pj-grid">
+    <div class="pj-grid" style="--pj-backdrop: url(/lily-ascii-terang-1280.jpg)">
       <article v-for="project in visibleProjects" :key="project.title" class="pj-card">
         <router-link class="pj-media" :class="{ 'is-phone': project.phone }" :to="project.to" tabindex="-1" aria-hidden="true">
           <img v-for="image in project.previews" :key="image.src" :src="image.src" alt="" :width="image.width" :height="image.height" loading="lazy" />
@@ -103,10 +103,10 @@ export default {
 <style scoped>
 .pj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 28px; align-items: start; }
 .pj-card { min-width: 0; }
-.pj-media { display: flex; align-items: center; justify-content: center; gap: 4%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 6px; background: linear-gradient(160deg, var(--surface-soft), var(--surface)); box-shadow: inset 0 0 0 1px var(--border); }
-.pj-media img { display: block; min-width: 0; object-fit: cover; }
-.pj-media:not(.is-phone) img { width: 100%; height: 100%; }
-.pj-media.is-phone img { height: 88%; width: auto; max-width: 30%; border-radius: 10px; box-shadow: 0 8px 22px rgb(38 20 31 / .22); }
+/* The ASCII lily backdrop is 16:9, so the frame matches it; screenshots keep their own ratio. */
+.pj-media { display: flex; align-items: center; justify-content: center; gap: 4%; aspect-ratio: 16 / 9; padding: 5%; overflow: hidden; border-radius: 6px; background: #fde9ef var(--pj-backdrop) center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--border); }
+.pj-media img { display: block; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 26px rgb(38 20 31 / .24); }
+.pj-media.is-phone img { height: 100%; max-width: 30%; border-radius: 10px; }
 .pj-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 16px; padding-top: 14px; }
 .pj-note h3 { min-width: 0; font: 700 1.15rem/1.3 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; letter-spacing: -.02em; }
 .pj-note h3 a { display: inline-flex; align-items: center; gap: 4px; }
