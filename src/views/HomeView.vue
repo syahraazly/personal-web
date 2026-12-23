@@ -115,4 +115,6 @@ export default {
 
 <style scoped>
 .skills-band { background: var(--background); border-bottom: 1px solid var(--border); }
+/* Room for the fixed dock so it never covers the footer. */
+.garden-contact { padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
 </style>
