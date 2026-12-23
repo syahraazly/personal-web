@@ -66,7 +66,7 @@ export default {
       return list.find(item => (item.name || item.title).toLowerCase().replace(/\s+/g, '-') === this.$route.params.slug);
     },
     images() { return this.isProduct ? this.project.screens || [this.project.image] : this.project.images; },
-    backLink() { return { path: '/', query: this.isProduct ? {} : { category: 'developer' }, hash: '#project' }; }
+    backLink() { return { path: '/', query: this.isProduct ? {} : { category: 'developer' }, hash: '#selected-work' }; }
   },
   setup() {
     // Title, description and social preview are part of the server-rendered HTML.
