@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="26 40 148 148" role="img" aria-label="Illustrated portrait of Syahra">
   <rect width="200" height="200" fill="#fff"/>
   <g stroke="#1a1a1a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-    <!-- cream top with small blue flowers, like the print on the hijab -->
+    <!-- cream top with small pink flowers, like the print on the hijab -->
     <path d="M8 202 C14 177 42 163 70 159 H130 C158 163 186 177 192 202 Z" fill="#ece4d8"/>
     <!-- hijab: close over the head, wrapped under the chin, draped over the chest -->
-    <path d="M100 55 C76 55 61 73 60 99 C59 123 63 139 71 150 C58 156 47 168 43 183 C61 190 80 192 100 192 C120 192 139 190 157 183 C153 168 142 156 129 150 C137 139 141 123 140 99 C139 73 124 55 100 55 Z" fill="#dbe3ee"/>
+    <path d="M100 55 C76 55 61 73 60 99 C59 123 63 139 71 150 C58 156 47 168 43 183 C61 190 80 192 100 192 C120 192 139 190 157 183 C153 168 142 156 129 150 C137 139 141 123 140 99 C139 73 124 55 100 55 Z" fill="#f8dde8"/>
     <!-- face -->
     <path d="M100 72 C84 72 74 84 74 101 V107 C74 126 86 139 100 139 C114 139 126 126 126 107 V101 C126 84 116 72 100 72 Z" fill="#fff"/>
   </g>
-  <!-- the hijab's blue edge, just outside the face -->
-  <path d="M100 67.5 C81 67.5 69.5 81.5 69.5 101 V107 C69.5 129 83 143.5 100 143.5 C117 143.5 130.5 129 130.5 107 V101 C130.5 81.5 119 67.5 100 67.5 Z" stroke="#93aacb" stroke-width="3" fill="none"/>
+  <!-- the hijab's pink edge, just outside the face -->
+  <path d="M100 67.5 C81 67.5 69.5 81.5 69.5 101 V107 C69.5 129 83 143.5 100 143.5 C117 143.5 130.5 129 130.5 107 V101 C130.5 81.5 119 67.5 100 67.5 Z" stroke="#df9dbb" stroke-width="3" fill="none"/>
   <!-- soft folds under the chin -->
-  <g stroke="#a3b1c4" stroke-width="2.4" stroke-linecap="round" fill="none">
+  <g stroke="#e5b3c9" stroke-width="2.4" stroke-linecap="round" fill="none">
     <path d="M77 153 C88 161 112 161 123 153"/>
     <path d="M64 163 C75 175 89 180 98.5 180.5 M101.5 180.5 C111 180 125 175 136 163"/>
   </g>
-  <g fill="#93aacb">
+  <g fill="#df9dbb">
     <circle cx="27" cy="190" r="3"/><circle cx="31" cy="186" r="3"/><circle cx="35" cy="190" r="3"/><circle cx="33" cy="195" r="3"/><circle cx="29" cy="195" r="3"/>
     <circle cx="165" cy="190" r="3"/><circle cx="169" cy="186" r="3"/><circle cx="173" cy="190" r="3"/><circle cx="171" cy="195" r="3"/><circle cx="167" cy="195" r="3"/>
   </g>
