@@ -7,11 +7,17 @@
     <ul class="line-prints">
       <li v-for="(item, index) in items" :key="item.kind + item.id" class="line-print"
         :style="{ '--drop': `${drop(index)}px`, '--tilt': `${tilt(item, index)}deg` }">
-        <span class="line-pin" aria-hidden="true"></span>
-        <figure class="print-card">
+        <span :class="item.kind === 'booth' ? 'line-pin' : 'line-tape'" aria-hidden="true"></span>
+        <figure class="print-card" :class="item.kind === 'booth' ? 'is-booth' : 'is-drawing'">
           <canvas :ref="el => paint(el, item)" :width="size(item).width" :height="size(item).height"
             role="img" :aria-label="`${item.kind === 'booth' ? 'Photo booth print' : 'Drawing'} by ${item.name || 'anonymous'}`"></canvas>
-          <figcaption>{{ item.name || 'anonymous' }}</figcaption>
+          <figcaption>
+            <span class="print-name">{{ item.name || 'anonymous' }}</span>
+            <span class="print-kind">
+              <v-icon size="12" aria-hidden="true">{{ item.kind === 'booth' ? 'mdi-camera-outline' : 'mdi-draw' }}</v-icon>
+              {{ item.kind === 'booth' ? 'syahramatics' : 'drawing' }}
+            </span>
+          </figcaption>
         </figure>
         <button v-if="reportable && item.kind === 'drawing'" type="button" class="line-report"
           :disabled="reported.includes(item.id)" @click="$emit('report', item)">
@@ -25,7 +31,8 @@
 
 <script>
 // A sagging line of analog prints: drawings from the drawboard and approved booth
-// prints. Each print hangs a little lower towards the middle of the line.
+// prints. Each print hangs a little lower towards the middle of the line. Booth prints
+// are clipped-on instant photos; drawings are taped-up sheets of cream paper.
 import { BOARD, renderDrawing } from '../../data/drawboard';
 import { STRIP, paintBoothPrint } from '../../data/boothArt';
 
@@ -75,7 +82,17 @@ export default {
 .line-pin { position: relative; z-index: 2; width: 10px; height: 26px; margin-bottom: -14px; border-radius: 2px; background: linear-gradient(90deg, #b88a5f, #d9b48b 50%, #b88a5f); box-shadow: 0 1px 2px rgb(38 20 31 / .35); }
 .print-card { margin: 0; width: 100%; padding: 7% 7% 0; background: #fffdf9; border-radius: 2px; transform: rotate(var(--tilt)); transform-origin: 50% 0; box-shadow: 0 1px 1px rgb(39 21 4 / .19), 0 9px 19px -4px rgb(55 35 9 / .18); }
 .print-card canvas { display: block; width: 100%; height: auto; }
-.print-card figcaption { padding: .7em 0 .9em; overflow: hidden; color: #3a2c33; font-size: .75rem; font-weight: 700; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.print-card figcaption { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: .6em 0 .8em; color: #3a2c33; text-align: center; }
+.print-name { max-width: 100%; overflow: hidden; font-size: .75rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.print-kind { display: inline-flex; align-items: center; gap: 3px; font-size: .625rem; letter-spacing: .06em; text-transform: uppercase; }
+/* Booth: glossy instant photo, thick white bottom, held by a wooden clip. */
+.print-card.is-booth { background: #fffdf9; }
+.print-card.is-booth .print-kind { color: #a3386a; }
+/* Drawing: cream paper with a soft edge, held by washi tape. */
+.print-card.is-drawing { padding: 5% 5% 0; background: #f6eedb; border-radius: 1px; box-shadow: 0 1px 1px rgb(39 21 4 / .14), 0 6px 14px -4px rgb(55 35 9 / .16); }
+.print-card.is-drawing canvas { border: 1px solid rgb(58 44 51 / .12); }
+.print-card.is-drawing .print-kind { color: #6f5b4b; }
+.line-tape { position: relative; z-index: 2; width: 58px; height: 18px; margin-bottom: -10px; background: repeating-linear-gradient(135deg, rgb(237 166 197 / .82) 0 6px, rgb(244 190 213 / .82) 6px 12px); box-shadow: 0 1px 2px rgb(38 20 31 / .2); transform: rotate(-3deg); }
 .line-report { min-height: 32px; margin-top: 6px; padding: 0 8px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; font-size: .75rem; text-decoration: underline; text-underline-offset: 4px; }
 .line-report:hover:not(:disabled) { color: var(--primary); }
 .line-report:disabled { text-decoration: none; cursor: default; }

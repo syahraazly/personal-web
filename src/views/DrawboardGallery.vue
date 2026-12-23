@@ -19,8 +19,13 @@
         <router-link to="/drawboard" class="resource-link">Draw something →</router-link>
       </div>
 
+      <div v-if="items.length" class="tool-group gallery-filter" role="radiogroup" aria-label="Show">
+        <button v-for="option in filters" :key="option.id" type="button" class="tool-chip" role="radio"
+          :aria-checked="filter === option.id" @click="filter = option.id">{{ option.label }}</button>
+      </div>
       <div v-if="items.length" class="gallery-lines">
-        <PhotoLine v-for="(line, index) in lines" :key="index" :items="line" reportable :reported="reported" @report="report" />
+        <PhotoLine v-for="(line, index) in lines" :key="filter + index" :items="line" reportable :reported="reported" @report="report" />
+        <p v-if="!lines.length" class="board-status">Nothing here yet.</p>
       </div>
 
       <button v-if="hasMore" type="button" class="garden-hint gallery-more" :disabled="loading" @click="load">
@@ -48,13 +53,16 @@ export default {
     try { reported = JSON.parse(localStorage.getItem(REPORTED_KEY)) || []; } catch (error) { /* storage blocked */ }
     return {
       ready: drawboardReady, items: [], reported, loaded: false, loading: false,
-      hasMore: false, error: '', status: '', offsets: { drawing: 0, booth: 0 }
+      hasMore: false, error: '', status: '', offsets: { drawing: 0, booth: 0 },
+      filter: 'all',
+      filters: [{ id: 'all', label: 'All' }, { id: 'booth', label: 'Photo booth' }, { id: 'drawing', label: 'Drawings' }]
     };
   },
   computed: {
     lines() {
+      const shown = this.filter === 'all' ? this.items : this.items.filter(item => item.kind === this.filter);
       const lines = [];
-      for (let i = 0; i < this.items.length; i += PER_LINE) lines.push(this.items.slice(i, i + PER_LINE));
+      for (let i = 0; i < shown.length; i += PER_LINE) lines.push(shown.slice(i, i + PER_LINE));
       return lines;
     }
   },
@@ -103,5 +111,6 @@ export default {
 </script>
 
 <style scoped>
-.gallery-lines { display: flex; flex-direction: column; gap: 28px; margin-top: 40px; }
+.gallery-filter { margin-top: 32px; }
+.gallery-lines { display: flex; flex-direction: column; gap: 28px; margin-top: 20px; }
 </style>
