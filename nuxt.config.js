@@ -16,7 +16,9 @@ export default defineNuxtConfig({
   postcss: { plugins: { tailwindcss: {}, autoprefixer: {} } },
   app: {
     head: {
-      htmlAttrs: { lang: 'en', 'data-theme': 'dark' },
+      // No data-theme here: the head script owns it, and a value here would be re-applied on
+      // hydration and override a saved light theme.
+      htmlAttrs: { lang: 'en' },
       title: 'Syahra Zulya | Product & Project Management',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },

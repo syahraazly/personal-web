@@ -36,6 +36,7 @@
 
 <script>
 import Navbar from '~/components/Navbar.vue';
+import { isDarkTheme, setDarkTheme } from '~/data/theme';
 import LilyGarden from '~/components/LilyGarden.vue';
 import Home from '~/components/Home.vue';
 import Experience from '~/components/Experience.vue';
@@ -54,7 +55,7 @@ export default {
       writing: false, gardenVisible: true, gardenDepth: 0, reducedMotion: false, frame: null };
   },
   mounted() {
-    this.isDark = document.documentElement.dataset.theme !== 'light';
+    this.isDark = isDarkTheme();
     this.motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.reducedMotion = this.motionPreference.matches;
     this.sections = Array.from(this.$refs.main.querySelectorAll('section[id]'));
@@ -103,11 +104,9 @@ export default {
         Math.min(1, Math.max(0, -home.top / Math.min(home.height, viewport)));
     },
     updateMotion(event) { this.reducedMotion = event.matches; this.queueScroll(); },
-    applyTheme() { document.documentElement.dataset.theme = this.isDark ? 'dark' : 'light'; },
     toggleTheme() {
       this.isDark = !this.isDark;
-      try { localStorage.setItem('syahraazly-theme', this.isDark ? 'dark' : 'light'); } catch (error) { /* storage blocked */ }
-      this.applyTheme();
+      setDarkTheme(this.isDark);
     }
   }
 };

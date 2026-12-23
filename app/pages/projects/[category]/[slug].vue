@@ -1,9 +1,6 @@
 <template>
   <div class="site-shell project-detail-page">
-    <header class="detail-header">
-      <NuxtLink class="brand" to="/#home">Syahra Zulya <span> / Product &amp; Project</span></NuxtLink>
-      <NuxtLink :to="backLink" class="detail-back">← Selected work</NuxtLink>
-    </header>
+    <PageHeader :links="[{ label: '← Work', to: backLink }, { label: 'Drawboard', to: '/drawboard' }]" />
     <main class="detail-main section">
       <template v-if="project">
         <p class="case-category">{{ isProduct ? project.category : project.context }}</p>
@@ -26,11 +23,11 @@
               <h2 id="detail-tools-title">Tools &amp; frameworks</h2>
               <ul v-if="isProduct" class="project-tools">
                 <li v-for="tool in project.tools" :key="tool" class="project-tool">
-                  <span class="tool-icon" aria-hidden="true"><img v-if="toolInfo[tool].icon" :src="`/tool-icons/icon-${toolInfo[tool].icon}.svg`" alt="" /><span v-else>{{ toolInfo[tool].initial }}</span></span>
+                  <span class="tool-icon" aria-hidden="true"><ToolIcon :name="tool" /></span>
                   <span class="tool-copy"><strong>{{ tool }}</strong><span>{{ toolInfo[tool].description }}</span></span>
                 </li>
               </ul>
-              <ul v-else class="skill-tags"><li v-for="tool in project.stack" :key="tool">{{ tool }}</li></ul>
+              <ul v-else class="detail-chips"><li v-for="tool in project.stack" :key="tool"><ToolIcon :name="tool" />{{ tool }}</li></ul>
             </section>
             <a v-if="isProduct" class="resource-link" :href="project.release.href" target="_blank" rel="noopener noreferrer">{{ project.release.label }} ↗</a>
             <p v-if="isProduct && project.release.demoNote" class="release-note">{{ project.release.demoNote }}</p>
@@ -53,10 +50,12 @@ import { createError, useRoute, useSeoMeta } from '#imports';
 import { featuredProjects, toolInfo } from '~/data/featuredProjects';
 import { engineeringProjects } from '~/data/engineeringProjects';
 import DeviceMockup from '~/components/DeviceMockup.vue';
+import PageHeader from '~/components/PageHeader.vue';
+import ToolIcon from '~/components/ToolIcon.vue';
 
 export default {
   name: 'ProjectDetail',
-  components: { DeviceMockup },
+  components: { DeviceMockup, PageHeader, ToolIcon },
   data: () => ({ toolInfo }),
   computed: {
     isProduct() { return this.$route.params.category === 'product'; },
@@ -82,3 +81,11 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+/* Same chip as the Skills section, so tools read the same everywhere. */
+.detail-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.detail-chips li { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); font-size: .875rem; }
+.tool-icon :deep(.tool-glyph) { width: 22px; height: 22px; }
+.tool-icon :deep(.tool-glyph img), .tool-icon :deep(.tool-mask) { width: 20px; height: 20px; }
+</style>

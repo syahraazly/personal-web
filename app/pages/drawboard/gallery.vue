@@ -1,12 +1,6 @@
 <template>
   <div class="site-shell drawboard-page">
-    <header class="detail-header">
-      <NuxtLink class="brand" to="/#home">Syahra Zulya <span> / Drawboard</span></NuxtLink>
-      <nav class="drawboard-nav" aria-label="Drawboard">
-        <NuxtLink to="/drawboard" class="detail-back">Draw something</NuxtLink>
-        <NuxtLink to="/#contact" class="detail-back">← Home</NuxtLink>
-      </nav>
-    </header>
+    <PageHeader :links="[{ label: 'Draw', to: '/drawboard' }, { label: '← Home', to: '/#drawboard' }]" />
     <main class="section drawboard-main">
       <p class="case-category">Gallery</p>
       <h1>Doodles about me</h1>
@@ -41,6 +35,7 @@
 import { useAsyncData, useSeoMeta } from '#imports';
 import { drawboardReady, listBoothPrints, listDrawings, reportDrawing } from '~/data/drawboard';
 import PhotoLine from '~/components/booth/PhotoLine.vue';
+import PageHeader from '~/components/PageHeader.vue';
 
 const PAGE_SIZE = 18;
 const PER_LINE = 6;
@@ -53,7 +48,7 @@ const merge = (drawings, prints) => [
 
 export default {
   name: 'DrawboardGallery',
-  components: { PhotoLine },
+  components: { PageHeader, PhotoLine },
   // The first page is fetched on the server, so the line is in the HTML (cached for 60s by
   // the route rule); "Load more" and reporting happen in the browser.
   async setup() {

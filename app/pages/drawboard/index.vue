@@ -1,12 +1,6 @@
 <template>
   <div class="site-shell drawboard-page">
-    <header class="detail-header">
-      <NuxtLink class="brand" to="/#home">Syahra Zulya <span> / Drawboard</span></NuxtLink>
-      <nav class="drawboard-nav" aria-label="Drawboard">
-        <NuxtLink to="/drawboard/gallery" class="detail-back">Gallery</NuxtLink>
-        <NuxtLink to="/#contact" class="detail-back">← Home</NuxtLink>
-      </nav>
-    </header>
+    <PageHeader :links="[{ label: 'Gallery', to: '/drawboard/gallery' }, { label: '← Home', to: '/#drawboard' }]" />
     <main class="section drawboard-main">
       <p class="case-category">Drawboard</p>
       <h1>Draw something about me</h1>
@@ -95,6 +89,7 @@
 import AppIcon from '~/components/AppIcon.vue';
 import { BOARD, INKS, MAX_POINTS, PAPERS, PENS, drawboardReady, paintPaper, paintStroke, postDrawing } from '~/data/drawboard';
 import PhotoBooth from '~/components/booth/PhotoBooth.vue';
+import PageHeader from '~/components/PageHeader.vue';
 import { useSeoMeta } from '#imports';
 
 const COOLDOWN_KEY = 'syahraazly-drawboard-posted';
@@ -102,7 +97,7 @@ const COOLDOWN_MS = 30000;
 
 export default {
   name: 'DrawboardView',
-  components: { AppIcon, PhotoBooth },
+  components: { AppIcon, PageHeader, PhotoBooth },
   // Camera and canvas only exist in the browser, so this route is client-rendered (see routeRules).
   setup() {
     useSeoMeta({
