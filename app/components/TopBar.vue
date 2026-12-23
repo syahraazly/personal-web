@@ -46,11 +46,11 @@ export default {
 .top-bar { position: relative; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px max(var(--page-gutter), calc((100% - var(--page-width)) / 2)); padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
 .top-bar.is-overlay { position: fixed; top: 0; left: 0; right: 0; border-bottom: 1px solid transparent; transition: background-color 200ms ease, border-color 200ms ease, padding 200ms ease; }
 .top-bar.is-scrolled { padding-block: 8px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); border-bottom-color: var(--border); background: color-mix(in srgb, var(--background) 80%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.top-identity { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--text); font-size: .875rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.top-identity { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--text); font-size: .9375rem; font-weight: 700; letter-spacing: -.01em; }
 .top-identity img { width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 50%; background: #fff; object-fit: cover; }
 .top-actions { display: flex; align-items: center; gap: 8px; }
 .top-links { display: flex; align-items: center; gap: 4px; }
-.top-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--muted); font-size: .8125rem; letter-spacing: .12em; text-transform: uppercase; }
+.top-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--muted); font-size: .8125rem; }
 .top-links a:hover, .top-links a.router-link-exact-active { color: var(--primary); }
 .top-links a[aria-current] { color: var(--text); font-weight: 700; }
 .top-theme { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--muted); background: transparent; }
@@ -59,12 +59,12 @@ export default {
 @media (max-width: 640px) {
   .top-bar { padding-inline: 16px; gap: 8px; }
   .top-links:not(.keep-on-phone) { display: none; }
-  .top-links a { padding: 0 6px; font-size: .75rem; letter-spacing: .08em; }
-  .top-identity { gap: 10px; font-size: .8125rem; letter-spacing: .12em; }
+  .top-links a { padding: 0 6px; }
+  .top-identity { gap: 10px; font-size: .875rem; }
 }
 @media (max-width: 640px) {
   .has-phone-links .top-identity span { display: none; }
-  .has-phone-links .top-links a { padding: 0 5px; letter-spacing: .04em; }
+  .has-phone-links .top-links a { padding: 0 5px; }
 }
 @media (max-width: 400px) {
   .top-identity span { display: none; }

@@ -1,8 +1,7 @@
 <template>
   <section id="experience" class="experience section" aria-labelledby="experience-heading">
-    <div class="section-heading">
+    <div class="section-label">
       <h2 id="experience-heading">Experience</h2>
-      <p>I built banking and operations software before moving into iOS development and product work at the Apple Developer Academy.</p>
     </div>
     <ol class="xp-list" aria-label="Work history">
       <li v-for="(job, index) in jobs" :key="job.company" class="xp-row">
@@ -21,7 +20,9 @@
       </li>
     </ol>
 
-    <h3 id="education-heading" class="xp-subheading">Education</h3>
+    <div class="section-label section-block">
+      <h3 id="education-heading">Education</h3>
+    </div>
     <ol class="xp-list" aria-labelledby="education-heading">
       <li v-for="school in education" :key="school.name" class="xp-row">
         <div class="xp-head xp-static">
@@ -35,22 +36,24 @@
         </div>
       </li>
     </ol>
-    <p class="xp-engineering"><strong>What I bring from engineering.</strong> I can discuss implementation with developers, recognize dependencies, and connect a product decision to the work it creates.</p>
+    <p class="section-body xp-engineering"><strong>What I bring from engineering.</strong> I can discuss implementation with developers, recognize dependencies, and connect a product decision to the work it creates.</p>
 
-    <section class="volunteer-experience" aria-labelledby="volunteer-heading">
-      <h2 id="volunteer-heading">Volunteer experience</h2>
-      <p>I support event operations and help participants throughout workshops.</p>
-      <VolunteerDeck :events="volunteerEvents" />
-      <div class="volunteer-responsibilities">
-        <div>
-          <h3>Registration</h3>
-          <p>Helped participants check in and receive merchandise, confirmed attendance, and assisted with meal voucher claims. I also contributed to web development for registration.</p>
-        </div>
-        <div>
-          <h3>Facilitation</h3>
-          <p>Helped participants troubleshoot issues, redeem vouchers, and get answers to their questions throughout sessions.</p>
-        </div>
+    <section class="section-block" aria-labelledby="volunteer-heading">
+      <div class="section-label">
+        <h2 id="volunteer-heading">Volunteering</h2>
       </div>
+      <p class="section-body">I support event operations and help participants throughout workshops.</p>
+      <VolunteerDeck :events="volunteerEvents" />
+      <dl class="term-rows volunteer-duties">
+        <div>
+          <dt>Registration</dt>
+          <dd>Helped participants check in and receive merchandise, confirmed attendance, and assisted with meal voucher claims. I also contributed to web development for registration.</dd>
+        </div>
+        <div>
+          <dt>Facilitation</dt>
+          <dd>Helped participants troubleshoot issues, redeem vouchers, and get answers to their questions throughout sessions.</dd>
+        </div>
+      </dl>
     </section>
   </section>
 </template>
@@ -156,21 +159,20 @@ export default {
 <style scoped>
 .xp-list { margin: 0; padding: 0; list-style: none; }
 .xp-row + .xp-row { border-top: 1px solid var(--border); }
-.xp-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 20px; align-items: center; gap: 4px 16px; width: 100%; padding: 14px 8px; border: 0; border-radius: 6px; color: var(--text); background: transparent; text-align: left; }
+.xp-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 20px; align-items: center; gap: 4px 16px; width: 100%; padding: 12px 8px; border: 0; border-radius: 6px; color: var(--text); background: transparent; text-align: left; }
 .xp-head:not(.xp-static):hover { background: var(--surface-soft); }
 .xp-head:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .xp-main { display: flex; flex-direction: column; min-width: 0; line-height: 1.5; }
-.xp-main strong { font-size: 1rem; }
+.xp-main strong { font-size: .9375rem; }
 .xp-main span { color: var(--muted); font-size: .8125rem; }
 .xp-main .xp-note { margin-top: 2px; }
 .xp-date { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
 .xp-chevron { color: var(--muted); }
 .xp-head[aria-expanded="true"] .xp-chevron { transform: rotate(180deg); color: var(--primary); }
-.xp-points { margin: 0 0 16px; padding: 0 8px 0 calc(8px + 44px + 16px + 18px); list-style: disc; color: var(--muted); font-size: .9375rem; }
+.xp-points { margin: 0 0 16px; padding: 0 8px 0 calc(8px + 40px + 16px + 18px); list-style: disc; color: var(--muted); font-size: .9375rem; }
 .xp-points li + li { margin-top: 8px; }
-.xp-subheading { margin-top: 40px; margin-bottom: 8px; padding-top: 28px; border-top: 1px solid var(--border); font-size: 1.25rem; }
-.xp-engineering { margin-top: 20px; color: var(--muted); }
-.xp-engineering strong { color: var(--text); font-weight: 700; }
+.xp-engineering { margin-top: 20px; }
+.volunteer-duties { margin-top: 8px; }
 @media (prefers-reduced-motion: no-preference) {
   .xp-chevron { transition: transform 180ms var(--motion-ease-out); }
   .xp-head { transition: background-color 180ms ease; }

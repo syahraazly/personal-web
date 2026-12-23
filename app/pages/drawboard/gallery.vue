@@ -1,8 +1,7 @@
 <template>
   <div class="site-shell drawboard-page">
-    <PageHeader :links="[{ label: 'Draw', to: '/drawboard' }, { label: '← Home', to: '/#drawboard' }]" />
+    <PageHeader :links="[{ label: 'Drawboard', to: '/drawboard' }, { label: 'Portfolio', to: '/#drawboard' }]" />
     <main class="section drawboard-main">
-      <p class="case-category">Gallery</p>
       <h1>Doodles about me</h1>
       <p class="detail-purpose">Drawings and photo booth prints from visitors to this site. Booth prints hang here once I approve them. If a drawing is unkind or inappropriate, report it and it will be taken down.</p>
 
@@ -10,24 +9,26 @@
       <p v-else-if="error" class="board-status" role="alert">{{ error }}</p>
       <div v-else-if="loaded && !items.length" class="gallery-empty">
         <p>Nothing on the line yet. Be the first.</p>
-        <NuxtLink to="/drawboard" class="resource-link">Draw something →</NuxtLink>
+        <NuxtLink to="/drawboard" class="key is-primary">Draw something</NuxtLink>
       </div>
 
-      <div v-if="items.length" class="tool-group gallery-filter" role="radiogroup" aria-label="Show">
-        <button v-for="option in filters" :key="option.id" type="button" class="tool-chip" role="radio"
-          :aria-checked="filter === option.id" @click="filter = option.id">{{ option.label }}</button>
+      <div v-if="items.length" class="text-switch gallery-filter" role="radiogroup" aria-label="Show">
+        <template v-for="(option, index) in filters" :key="option.id">
+          <span v-if="index" class="text-switch-sep" aria-hidden="true">/</span>
+          <button type="button" role="radio" :aria-checked="filter === option.id" @click="filter = option.id">{{ option.label }}</button>
+        </template>
       </div>
       <div v-if="items.length" class="gallery-lines">
         <PhotoLine v-for="(line, index) in lines" :key="filter + index" :items="line" reportable :reported="reported" @report="report" />
         <p v-if="!lines.length" class="board-status">Nothing here yet.</p>
       </div>
 
-      <button v-if="hasMore" type="button" class="garden-hint gallery-more" :disabled="loading" @click="load">
+      <button v-if="hasMore" type="button" class="key gallery-more" :disabled="loading" @click="load">
         {{ loading ? 'Loading…' : 'Load more' }}
       </button>
       <p class="board-status" role="status">{{ status }}</p>
     </main>
-    <footer class="site-footer"><NuxtLink to="/drawboard">← Back to the drawboard</NuxtLink><span>Syahra Zulya Shania Maghfiroh</span></footer>
+    <footer class="site-footer"><NuxtLink to="/drawboard">Back to the drawboard</NuxtLink><span>Syahra Zulya Shania Maghfiroh</span></footer>
   </div>
 </template>
 
@@ -121,6 +122,6 @@ export default {
 </script>
 
 <style scoped>
-.gallery-filter { margin-top: 32px; }
+.gallery-filter { margin-top: 24px; }
 .gallery-lines { display: flex; flex-direction: column; gap: 28px; margin-top: 20px; }
 </style>

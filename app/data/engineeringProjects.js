@@ -1,6 +1,7 @@
 export const engineeringProjects = [
   {
     title: 'Octomobile Portal',
+    tagline: 'Approval portal behind CIMB Niaga’s Octomobile',
     context: 'CIMB Niaga · Banking operations',
     role: 'Frontend Developer · Backend support',
     summary: 'An internal control center and approval portal for operational requests and customer-facing features in Octomobile mobile banking.',
@@ -11,6 +12,7 @@ export const engineeringProjects = [
   },
   {
     title: 'SALMA',
+    tagline: 'Material stock and distribution for Telkom projects',
     context: 'Telkomsigma · Logistics analytics',
     role: 'Fullstack Developer',
     summary: 'Analysis System and Material Report, a web application for monitoring material stock and distribution across Telkom project operations.',
@@ -21,6 +23,7 @@ export const engineeringProjects = [
   },
   {
     title: 'iHLD',
+    tagline: 'Planning and order workflows at Telkomsigma',
     context: 'Telkomsigma · Enterprise platform',
     role: 'Fullstack Developer',
     summary: 'An internal platform supporting planning and order workflows, with dashboards, operational modules, and process improvements.',
@@ -35,6 +38,7 @@ export const engineeringProjects = [
   },
   {
     title: 'FitChick',
+    tagline: 'Walks that earn game-like rewards',
     context: 'iOS · Walking companion',
     role: 'iOS Developer · Rewards & HealthKit',
     summary: 'A walking companion that connects movement with game-like rewards and collectable progress.',

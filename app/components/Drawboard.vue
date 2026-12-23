@@ -1,11 +1,14 @@
 <template>
   <section id="drawboard" class="drawboard-teaser section" aria-labelledby="drawboard-heading">
-    <div class="section-heading">
-      <h2 id="drawboard-heading">Draw something about me</h2>
-      <p>Met me at work, in class, or just through this page? Step into the retromatics photo booth or leave a doodle. It can be a first impression, an inside joke, or a tiny portrait.</p>
+    <div class="drawboard-copy">
+      <div class="section-label">
+        <h2 id="drawboard-heading">Draw something about me</h2>
+        <NuxtLink to="/drawboard/gallery">Gallery</NuxtLink>
+      </div>
+      <p class="section-body">Met me at work, in class, or just through this page? Take a strip in the retromatics booth or leave a doodle. A first impression, an inside joke, a tiny portrait.</p>
       <div class="drawboard-actions">
-        <NuxtLink class="board-post" to="/drawboard">Open the booth</NuxtLink>
-        <NuxtLink class="resource-link" to="/drawboard/gallery">See the gallery →</NuxtLink>
+        <NuxtLink class="key is-primary" :to="{ path: '/drawboard', query: { mode: 'booth' } }">Photo booth</NuxtLink>
+        <NuxtLink class="key" :to="{ path: '/drawboard', query: { mode: 'draw' } }">Drawing board</NuxtLink>
       </div>
     </div>
     <NuxtLink v-if="items.length" class="drawboard-line" to="/drawboard/gallery" aria-label="Latest prints on the line, open the gallery">

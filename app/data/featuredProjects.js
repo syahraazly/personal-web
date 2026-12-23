@@ -17,6 +17,7 @@ export const toolInfo = {
 export const featuredProjects = [
         {
           name: 'SARAS',
+          tagline: 'Checkup questions, visit notes and care plans for pregnancy',
           category: 'iOS · Pregnancy assistant',
           role: 'Product & Team Collaboration',
           image: { src: '/projects/saras-home.png', alt: 'SARAS home screen and daily care plan', width: 1206, height: 2622 },
@@ -40,6 +41,7 @@ export const featuredProjects = [
         },
         {
           name: 'Mori-chan',
+          tagline: 'Perspective puzzle game, three chapters in ten days',
           category: 'Game Jam · Puzzle game',
           role: 'Producer & Project Support',
           image: { src: '/projects/mori-chan.jpg', alt: 'Mori-chan game opening scene', caption: 'Mori-chan opening scene', width: 552, height: 1200 },
@@ -60,6 +62,7 @@ export const featuredProjects = [
         },
         {
           name: 'RelaOne',
+          tagline: 'Volunteering picked around your schedule and interests',
           category: 'iOS · Volunteering',
           role: 'iOS Developer & Product Contributor',
           image: { src: '/projects/relaone-pilihan.jpeg', alt: 'RelaOne recommended activities screen', width: 1206, height: 2622 },

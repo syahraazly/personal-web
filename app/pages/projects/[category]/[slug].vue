@@ -1,6 +1,6 @@
 <template>
   <div class="site-shell project-detail-page">
-    <PageHeader :links="[{ label: '← Work', to: backLink }, { label: 'Drawboard', to: '/drawboard' }]" />
+    <PageHeader :links="[{ label: 'Work', to: backLink }, { label: 'Drawboard', to: '/drawboard' }]" />
     <main class="detail-main section">
       <template v-if="project">
         <p class="case-category">{{ isProduct ? project.category : project.context }}</p>
@@ -41,7 +41,7 @@
       </template>
       <div v-else><h1>Project not found</h1><NuxtLink :to="backLink" class="resource-link">Back to selected work</NuxtLink></div>
     </main>
-    <footer class="site-footer"><NuxtLink :to="backLink">← Back to selected work</NuxtLink><span>Syahra Zulya Shania Maghfiroh</span></footer>
+    <footer class="site-footer"><NuxtLink :to="backLink">Back to selected work</NuxtLink><span>Syahra Zulya Shania Maghfiroh</span></footer>
   </div>
 </template>
 

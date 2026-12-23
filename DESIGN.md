@@ -99,3 +99,18 @@ This supersedes the layout, navigation and garden notes above where they differ.
   the same bar with contextual links. The bottom dock and the profile Q&A are removed.
 - Positioning: Product & Project Management first, with the software engineering
   background, and currently learning DevOps.
+
+## Page system (December 2026)
+
+Direction: keep the mono type, the pink palette and the ASCII garden, and make every section follow the same rules, after the one-column consistency of cloudev.netlify.app (used as a reference for structure, not copied).
+
+Dial: ENERGY 2 / RHYTHM 2 / MOTION 2. The hero garden and the booth are the loud moments; the reading sections stay quiet and alike.
+
+- **Column:** one 720px column (`--page-width`) on every page. Case studies stack text, then screens.
+- **Section label:** every section opens with `.section-label`: a 15px bold title after a pink `*`, with an optional link or filter on the right. No large section headings and no intro paragraph under the label.
+- **The asterisk** is the site's mark: section labels, the active item of a `.text-switch` (`* All / Software / PM`, `* Photo booth / Drawing board`), and sub-headings on case studies.
+- **Type sizes:** 15px for titles and body, 13px for meta. A title and its description differ by colour (text vs muted), not size. Sub-page H1s share one pink size and are the page's focal point. The contact line is the one larger sentence.
+- **Cards:** a project card is media, title and a one-line `tagline`. The whole card opens the case study; store links live on the case study.
+- **Rows:** `.term-rows` (term | description) for ways of working, volunteer duties and skill groups.
+- **Actions:** `[ key ]` buttons with 3px corners; `is-primary` is the filled one. Links are underlined text; `↗` only marks links that leave the site.
+- **Removed:** pill buttons, the `.:*~*:.` heading ornament, uppercase wide-tracked labels, the left stripe on case studies, the pulsing status dot (the dot stays, still).

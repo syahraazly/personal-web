@@ -5,10 +5,10 @@
       <h1>Draw something about me</h1>
       <p class="detail-purpose">Take a strip in the retromatics booth or draw on the board. Drawings go on the line in the gallery right away; booth frames you hang wait until I’ve seen them.</p>
 
-      <div class="mode-switch" role="radiogroup" aria-label="Booth or drawing board">
+      <div class="text-switch is-large mode-switch" role="radiogroup" aria-label="Booth or drawing board">
         <template v-for="(item, index) in modes" :key="item.id">
-          <span v-if="index" class="mode-sep" aria-hidden="true">/</span>
-          <button type="button" class="mode-tab" role="radio" :aria-checked="mode === item.id" @click="mode = item.id">{{ item.label }}</button>
+          <span v-if="index" class="text-switch-sep" aria-hidden="true">/</span>
+          <button type="button" role="radio" :aria-checked="mode === item.id" @click="mode = item.id">{{ item.label }}</button>
         </template>
       </div>
 
@@ -289,17 +289,7 @@ export default {
 </script>
 
 <style scoped>
-/* Two words, not two cards: the asterisk marks the active one, like a typed menu. */
-.mode-switch { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 28px; font-size: clamp(1.05rem, 2.4vw, 1.3rem); }
-.mode-tab { min-height: 44px; padding: 0 2px; border: 0; color: var(--muted); background: transparent; font: inherit; }
-.mode-tab::before { content: '* '; color: transparent; }
-.mode-tab:first-of-type { margin-left: -2ch; }
-.mode-tab[aria-checked="true"] { color: var(--text); font-weight: 700; }
-.mode-tab[aria-checked="true"]::before { color: var(--primary); }
-@media (max-width: 640px) { .mode-tab:first-of-type { margin-left: 0; } }
-.mode-tab:hover { color: var(--primary); }
-.mode-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 3px; }
-.mode-sep { color: var(--border); }
+.mode-switch { margin-top: 24px; }
 
 /* Free drawing: a flat strip of tools above the paper instead of a boxed panel. */
 .board-toolbar { padding: 0 0 10px; border: 0; border-bottom: 1px dashed var(--border); border-radius: 0; background: transparent; }

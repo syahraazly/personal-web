@@ -1,7 +1,7 @@
 <template>
   <section id="home" class="home" aria-labelledby="hero-heading">
     <div class="home-introduction">
-      <p class="garden-preamble"><span class="bio-ink">PRODUCT &amp; PROJECT MANAGEMENT · JAKARTA<span class="preamble-sep"> · </span></span><span class="preamble-age"><span class="bio-ink"><AgeCounter /> YRS</span></span></p>
+      <p class="garden-preamble"><span class="bio-ink">Product &amp; project management · Jakarta<span class="preamble-sep"> · </span></span><span class="preamble-age"><span class="bio-ink"><AgeCounter /> years</span></span></p>
       <div class="hero-copy">
         <h1 id="hero-heading" ref="scramble" class="scramble-title"
           @pointerenter="replayScramble" @focusin="replayScramble" tabindex="0" role="text" aria-label="Hi, I'm Syahra."><span aria-hidden="true">{{ scrambledTitle }}</span><span class="scramble-caret" aria-hidden="true"></span></h1>
@@ -15,25 +15,20 @@
         <p class="hero-context"><span class="bio-ink">I work with teams to understand what people need, decide what to build, and plan the work. Currently learning DevOps.</span></p>
       </div>
       <div class="hero-make" aria-label="Leave something for me">
-        <NuxtLink class="garden-hint" :to="{ path: '/drawboard', query: { mode: 'booth' } }">
-          <AppIcon name="mdi-camera-outline" size="18" aria-hidden="true" /> Photo booth
-        </NuxtLink>
-        <NuxtLink class="garden-hint" :to="{ path: '/drawboard', query: { mode: 'draw' } }">
-          <AppIcon name="mdi-draw" size="18" aria-hidden="true" /> Draw something
-        </NuxtLink>
+        <NuxtLink class="key is-primary" :to="{ path: '/drawboard', query: { mode: 'booth' } }">Photo booth</NuxtLink>
+        <NuxtLink class="key" :to="{ path: '/drawboard', query: { mode: 'draw' } }">Draw something</NuxtLink>
       </div>
     </div>
   </section>
 </template>
 
 <script>
-import AppIcon from './AppIcon.vue';
 import AgeCounter from './AgeCounter.vue';
 import HeroChip from './HeroChip.vue';
 
 export default {
   name: 'HomeView',
-  components: { AppIcon, AgeCounter, HeroChip },
+  components: { AgeCounter, HeroChip },
   // The full title is in the server HTML; the scramble only replays it in the browser.
   data: () => ({ phrase: "Hi, I'm Syahra.", scrambledTitle: "Hi, I'm Syahra.", clock: 0, cells: [], animation: null, reducedMotion: false }),
   mounted() {
@@ -76,27 +71,21 @@ export default {
 
 <style scoped>
 .hero-make { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
-.hero-make .garden-hint { gap: 8px; font-size: .875rem; }
-.hero-make .garden-hint .app-icon { color: var(--primary); }
 .hero-about { line-height: 2; }
 .hero-about-link { text-decoration: underline; text-decoration-color: var(--control-border); text-underline-offset: 5px; }
 .hero-about-link:hover { color: var(--primary); text-decoration-color: currentColor; }
 .hero-about-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
 .hero-open { white-space: nowrap; }
-.hero-status { display: inline-block; width: .5em; height: .5em; margin-left: .35em; border-radius: 50%; background: #2fbf71; box-shadow: 0 0 0 .18em rgb(47 191 113 / .25); vertical-align: .08em; }
+/* The dot marks a real state (open to roles), so it stays, but it does not pulse. */
+.hero-status { display: inline-block; width: .5em; height: .5em; margin-left: .35em; border-radius: 50%; background: #2fbf71; vertical-align: .08em; }
 :deep(.chip-role) { color: #fff; background: linear-gradient(160deg, #f3a9c8, #d9558f); }
 :deep(.chip-code) { color: #6b2346; background: #f2dbe6; }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-status { animation: hero-status-pulse 2.4s ease-in-out infinite; }
-}
-@keyframes hero-status-pulse { 50% { box-shadow: 0 0 0 .32em rgb(47 191 113 / 0); } }
 .preamble-age { white-space: nowrap; }
-/* Phones: keep both hero buttons on one line so they clear the dock on a typical screen. */
+/* Phones: keep both hero buttons on one line. */
 @media (max-width: 640px) {
   .preamble-sep { display: none; }
   .preamble-age { display: block; margin-top: 2px; }
   .hero-about { line-height: 1.8; }
   .hero-make { flex-wrap: nowrap; gap: 8px; }
-  .hero-make .garden-hint { padding: 4px 12px; font-size: .8125rem; white-space: nowrap; }
 }
 </style>
