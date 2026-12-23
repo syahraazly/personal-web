@@ -383,3 +383,16 @@ html.custom-cursor [data-native-cursor], html.native-cursor-drag, html.native-cu
   .volunteer-print { top: 50%; }
   .volunteer-profile { gap: 12px; }
 }
+
+/* Typed-label button ([ like this ]): square corners to match the ASCII art. Colours come from
+   variables so the same button sits on the page or on the booth's plum body. */
+.key { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; border-radius: 3px; color: var(--key-text, var(--text)); background: transparent; font-size: .875rem; white-space: nowrap; }
+.key::before { content: '['; margin-right: .5ch; color: var(--key-mark, var(--primary)); }
+.key::after { content: ']'; margin-left: .5ch; color: var(--key-mark, var(--primary)); }
+.key:hover:not(:disabled) { background: color-mix(in srgb, var(--key-mark, var(--primary)) 14%, transparent); }
+.key:focus-visible { outline: 2px solid var(--key-mark, var(--primary)); outline-offset: 2px; }
+.key:disabled { opacity: .45; cursor: not-allowed; }
+.key.is-primary { padding: 0 12px; color: var(--key-on-fill, var(--background)); background: var(--key-fill, var(--primary)); font-weight: 700; }
+.key.is-primary::before, .key.is-primary::after { color: var(--key-on-fill, var(--background)); }
+.key.is-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--key-fill, var(--primary)) 82%, white); }
+.key.is-small { min-height: 36px; font-size: .8125rem; }

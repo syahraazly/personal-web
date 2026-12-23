@@ -1,4 +1,4 @@
-// Syahramatics photo booth: image → ASCII conversion and the strip renderer.
+// retromatics photo booth: image → ASCII conversion and the strip renderer.
 // Everything here runs in the browser; photos never leave the visitor's device.
 import { paintStroke } from './drawboard';
 
@@ -136,6 +136,37 @@ export function toAscii(source, sourceWidth, sourceHeight, mirror = false) {
   return lines.join('\n');
 }
 
+// The idle viewfinder: a camera lens drawn in rings of glyphs (barrel, glass, pupil) with a
+// small highlight, so the booth looks switched on before anyone sits down. Cells are about
+// 0.6 as wide as they are tall, so x distances are scaled to keep the lens round.
+let lens = null;
+export function lensAscii() {
+  if (lens) return lens;
+  const { cols, rows } = ASCII;
+  const cx = (cols - 1) / 2, cy = (rows - 1) / 2;
+  const lines = [];
+  for (let row = 0; row < rows; row++) {
+    let line = '';
+    for (let col = 0; col < cols; col++) {
+      const dx = (col - cx) * .59 / (rows / 2), dy = (row - cy) / (rows / 2);
+      const d = Math.hypot(dx, dy);
+      const glint = Math.hypot(dx + .22, dy + .3) < .07;
+      line += glint ? '@'
+        : d < .2 ? ' '
+        : d < .26 ? '0'
+        : d < .52 ? glyphFor(.12 + (d - .26) * 1.4)
+        : d < .58 ? '8'
+        : d < .63 ? ':'
+        : d < .74 ? 'C'
+        : d < .78 ? '.'
+        : ' ';
+    }
+    lines.push(line);
+  }
+  lens = lines.join('\n');
+  return lens;
+}
+
 function invert(text) {
   let out = '';
   for (const char of text) out += INVERSE[char] ?? char;
@@ -219,15 +250,27 @@ export function paintStrip(ctx, { frames, film, date, qr }) {
   ctx.fillRect(0, 0, STRIP.width, STRIP.height);
   frames.forEach((text, index) => paintFrame(ctx, frameRect(index), text, film));
   const top = STRIP.height - STRIP.footer;
-  ctx.fillStyle = film.text;
-  ctx.textBaseline = 'alphabetic';
-  ctx.font = `700 64px ${MONO}`;
-  ctx.fillText('syahramatics', STRIP.margin, top + 130);
-  ctx.font = `400 34px ${MONO}`;
-  ctx.fillText(date, STRIP.margin, top + 184);
   const qrSize = 150;
   const qrX = STRIP.width - STRIP.margin - qrSize;
   const qrY = STRIP.height - STRIP.margin - qrSize;
+  // The name is the loud part, the signature the quiet one; both shrink if they would run
+  // into the QR code.
+  const room = qrX - 32 - STRIP.margin;
+  const fit = (text, size, weight) => {
+    ctx.font = `${weight} ${size}px ${MONO}`;
+    const width = ctx.measureText(text).width;
+    if (width > room) ctx.font = `${weight} ${Math.floor(size * room / width)}px ${MONO}`;
+  };
+  ctx.fillStyle = film.text;
+  ctx.textBaseline = 'alphabetic';
+  fit('retromatics', 72, 700);
+  ctx.fillText('retromatics', STRIP.margin, top + 112);
+  ctx.globalAlpha = .72;
+  fit('by syahraazly', 28, 400);
+  ctx.fillText('by syahraazly', STRIP.margin + 4, top + 152);
+  ctx.globalAlpha = 1;
+  fit(date, 30, 400);
+  ctx.fillText(date, STRIP.margin, top + 204);
   if (qr) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12);

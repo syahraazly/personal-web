@@ -2,7 +2,7 @@
   <section id="drawboard" class="drawboard-teaser section" aria-labelledby="drawboard-heading">
     <div class="section-heading">
       <h2 id="drawboard-heading">Draw something about me</h2>
-      <p>Met me at work, in class, or just through this page? Step into the syahramatics photo booth or leave a doodle. It can be a first impression, an inside joke, or a tiny portrait.</p>
+      <p>Met me at work, in class, or just through this page? Step into the retromatics photo booth or leave a doodle. It can be a first impression, an inside joke, or a tiny portrait.</p>
       <div class="drawboard-actions">
         <NuxtLink class="board-post" to="/drawboard">Open the booth</NuxtLink>
         <NuxtLink class="resource-link" to="/drawboard/gallery">See the gallery →</NuxtLink>

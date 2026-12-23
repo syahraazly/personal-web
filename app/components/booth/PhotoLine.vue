@@ -15,7 +15,7 @@
             <span class="print-name">{{ item.name || 'anonymous' }}</span>
             <span class="print-kind">
               <AppIcon :name="item.kind === 'booth' ? 'mdi-camera-outline' : 'mdi-draw'" size="12" aria-hidden="true" />
-              {{ item.kind === 'booth' ? 'syahramatics' : 'drawing' }}
+              {{ item.kind === 'booth' ? 'retromatics' : 'drawing' }}
             </span>
           </figcaption>
         </figure>

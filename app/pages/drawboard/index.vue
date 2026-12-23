@@ -1,20 +1,15 @@
 <template>
   <div class="site-shell drawboard-page">
-    <PageHeader :links="[{ label: 'Gallery', to: '/drawboard/gallery' }, { label: '← Home', to: '/#drawboard' }]" />
+    <PageHeader :links="[{ label: 'Gallery', to: '/drawboard/gallery' }, { label: 'Portfolio', to: '/#drawboard' }]" />
     <main class="section drawboard-main">
-      <p class="case-category">Drawboard</p>
       <h1>Draw something about me</h1>
-      <p class="detail-purpose">A first impression, an inside joke, a tiny portrait. Step into the photo booth or draw freely.</p>
+      <p class="detail-purpose">Take a strip in the retromatics booth or draw on the board. Drawings go on the line in the gallery right away; booth frames you hang wait until I’ve seen them.</p>
 
-      <div class="drawboard-modes" role="radiogroup" aria-label="What would you like to make?">
-        <button v-for="item in modes" :key="item.id" type="button" class="mode-card" role="radio"
-          :aria-checked="mode === item.id" @click="mode = item.id">
-          <span class="mode-icon" aria-hidden="true"><AppIcon :name="item.icon" size="26" /></span>
-          <span class="mode-text">
-            <strong>{{ item.label }}</strong>
-            <span>{{ item.hint }}</span>
-          </span>
-        </button>
+      <div class="mode-switch" role="radiogroup" aria-label="Booth or drawing board">
+        <template v-for="(item, index) in modes" :key="item.id">
+          <span v-if="index" class="mode-sep" aria-hidden="true">/</span>
+          <button type="button" class="mode-tab" role="radio" :aria-checked="mode === item.id" @click="mode = item.id">{{ item.label }}</button>
+        </template>
       </div>
 
       <PhotoBooth v-if="mode === 'booth'" />
@@ -70,18 +65,19 @@
       </div>
 
       <form class="board-publish" @submit.prevent="publish">
-        <label class="board-name">Your name <span>(optional)</span>
-          <input v-model="artist" maxlength="28" autocomplete="off" />
+        <label class="board-sign">
+          <input v-model="artist" maxlength="28" autocomplete="off" placeholder="Your name (optional)" />
+          <span>signed</span>
         </label>
-        <button type="submit" class="board-post" :disabled="!canPost">{{ posting ? 'Posting…' : 'Post drawing' }}</button>
+        <button type="submit" class="key is-primary board-submit" :disabled="!canPost">{{ posting ? 'Posting…' : 'Post drawing' }}</button>
         <p class="board-status" role="status">
           {{ status }}
-          <NuxtLink v-if="posted" to="/drawboard/gallery">See it in the gallery →</NuxtLink>
+          <NuxtLink v-if="posted" to="/drawboard/gallery">Open the gallery</NuxtLink>
         </p>
       </form>
       </div>
     </main>
-    <footer class="site-footer"><NuxtLink to="/#contact">← Back home</NuxtLink><span>Syahra Zulya Shania Maghfiroh</span></footer>
+    <footer class="site-footer"><NuxtLink to="/">Back to the portfolio</NuxtLink><span>Syahra Zulya Shania Maghfiroh</span></footer>
   </div>
 </template>
 
@@ -102,7 +98,7 @@ export default {
   setup() {
     useSeoMeta({
       title: 'Drawboard | Syahra Zulya',
-      description: 'Step into the syahramatics photo booth or leave a drawing for Syahra.'
+      description: 'Step into the retromatics photo booth or leave a drawing for Syahra.'
     });
   },
   data() {
@@ -110,10 +106,7 @@ export default {
       board: BOARD, papers: PAPERS, pens: PENS, inks: INKS,
       // The hero links open a mode directly with ?mode=booth or ?mode=draw.
       mode: this.$route.query.mode === 'draw' ? 'draw' : 'booth',
-      modes: [
-        { id: 'booth', icon: 'mdi-camera-outline', label: 'Photo booth', hint: 'Four ASCII photos on a strip' },
-        { id: 'draw', icon: 'mdi-draw', label: 'Free drawing', hint: 'A blank sheet and a few pens' }
-      ],
+      modes: [{ id: 'booth', label: 'Photo booth' }, { id: 'draw', label: 'Drawing board' }],
       paper: 0, pen: 0, size: 6, color: INKS[0].value, artist: '',
       strokeCount: 0, pastCount: 0, futureCount: 0,
       posting: false, posted: false, fullscreen: false,
@@ -296,19 +289,28 @@ export default {
 </script>
 
 <style scoped>
-.drawboard-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 640px; margin-top: 28px; }
-.mode-card { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 6px; color: var(--muted); background: var(--surface); text-align: left; }
-.mode-card:hover { color: var(--text); border-color: var(--control-border); }
-.mode-card[aria-checked="true"] { color: var(--text); border-color: var(--primary); background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--primary); }
-.mode-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--primary); background: var(--surface-soft); }
-.mode-card[aria-checked="true"] .mode-icon { color: var(--background); background: var(--primary); }
-.mode-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
-.mode-text strong { font-size: .9375rem; }
-.mode-text span { font-size: .8125rem; color: var(--muted); }
-@media (prefers-reduced-motion: no-preference) {
-  .mode-card, .mode-icon { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease; }
-}
-@media (max-width: 420px) {
-  .mode-card { flex-direction: column; align-items: flex-start; gap: 8px; min-height: 0; }
-}
+/* Two words, not two cards: the asterisk marks the active one, like a typed menu. */
+.mode-switch { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 28px; font-size: clamp(1.05rem, 2.4vw, 1.3rem); }
+.mode-tab { min-height: 44px; padding: 0 2px; border: 0; color: var(--muted); background: transparent; font: inherit; }
+.mode-tab::before { content: '* '; color: transparent; }
+.mode-tab:first-of-type { margin-left: -2ch; }
+.mode-tab[aria-checked="true"] { color: var(--text); font-weight: 700; }
+.mode-tab[aria-checked="true"]::before { color: var(--primary); }
+@media (max-width: 640px) { .mode-tab:first-of-type { margin-left: 0; } }
+.mode-tab:hover { color: var(--primary); }
+.mode-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 3px; }
+.mode-sep { color: var(--border); }
+
+/* Free drawing: a flat strip of tools above the paper instead of a boxed panel. */
+.board-toolbar { padding: 0 0 10px; border: 0; border-bottom: 1px dashed var(--border); border-radius: 0; background: transparent; }
+.board-toolbar :deep(.swatch) { border-radius: 3px; }
+.board-toolbar :deep(.tool-chip), .board-toolbar :deep(.tool-icon-button) { border-radius: 3px; }
+.board-sheet { border-radius: 2px; }
+
+/* Signing the drawing, the same gesture as the back of a booth print. */
+.board-sign { display: flex; flex-direction: column; gap: 2px; width: min(280px, 100%); }
+.board-sign input { min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1.5px solid var(--control-border); color: var(--text); background: transparent; font-size: 1rem; }
+.board-sign input::placeholder { color: var(--muted); }
+.board-sign input:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+.board-sign span { color: var(--muted); font-size: .75rem; }
 </style>

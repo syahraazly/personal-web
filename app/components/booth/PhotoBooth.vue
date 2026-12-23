@@ -1,76 +1,46 @@
 <template>
-  <section ref="root" class="booth" :class="{ 'is-still': reduced }" aria-labelledby="booth-title">
+  <section ref="root" class="booth" :class="{ 'is-still': reduced, 'is-live': stage === 'shooting' || stage === 'developing' }" aria-labelledby="booth-title">
     <div class="booth-machine">
-      <p id="booth-title" class="booth-sign">syahramatics</p>
+      <p class="booth-marquee" aria-hidden="true">{{ bulbs }}</p>
+      <h2 id="booth-title" class="booth-sign">retromatics<span>by syahraazly</span></h2>
+      <p class="booth-marquee" aria-hidden="true">{{ bulbs }}</p>
       <div class="booth-window">
         <canvas ref="preview" class="booth-preview" :width="strip.frameWidth" :height="strip.frameHeight" aria-hidden="true"></canvas>
         <pre v-if="countdown" class="booth-count" aria-hidden="true">{{ countdownArt }}</pre>
         <div class="booth-flash" :class="{ on: flash }" aria-hidden="true"></div>
-        <p v-if="stage === 'start'" class="booth-hint">Four ASCII photos or four blank frames to draw on.</p>
       </div>
+      <p class="booth-caption">{{ caption }}</p>
       <video ref="video" class="booth-video" playsinline muted aria-hidden="true"></video>
       <input ref="upload" type="file" accept="image/*" multiple hidden @change="onUpload" />
       <p class="sr-only" aria-live="assertive">{{ announcement }}</p>
 
       <div class="booth-controls">
         <template v-if="stage === 'start'">
-          <button type="button" class="board-post" @click="openCamera">Take 4 photos</button>
-          <button ref="uploadButton" type="button" class="garden-hint" @click="$refs.upload.click()">Upload photos</button>
-          <button type="button" class="garden-hint" @click="drawInstead">Draw instead</button>
+          <button type="button" class="key is-primary" @click="openCamera">Take 4 photos</button>
+          <button ref="uploadButton" type="button" class="key" @click="$refs.upload.click()">Upload photos</button>
+          <button type="button" class="key" @click="drawInstead">Draw instead</button>
         </template>
         <template v-else-if="stage === 'camera'">
-          <button ref="shootButton" type="button" class="board-post" @click="shoot">Start countdown</button>
-          <button type="button" class="garden-hint" @click="reset">Cancel</button>
+          <button ref="shootButton" type="button" class="key is-primary" @click="shoot">Start countdown</button>
+          <button type="button" class="key" @click="reset">Cancel</button>
         </template>
-        <p v-else-if="stage === 'shooting'" class="booth-progress">Photo {{ shot + 1 }} of 4</p>
-        <p v-else-if="stage === 'developing'" class="booth-progress">Developing…</p>
         <div v-else-if="stage === 'strip'" class="booth-tools">
-          <div class="tool-group" role="radiogroup" aria-label="Film">
+          <div class="booth-row" role="radiogroup" aria-label="Film">
+            <span class="booth-label" aria-hidden="true">film</span>
             <button v-for="item in films" :key="item.id" ref="filmButtons" type="button" class="tool-chip" role="radio"
               :aria-checked="filmId === item.id" @click="setFilm(item.id)">{{ item.label }}</button>
           </div>
-          <div class="tool-group" role="radiogroup" aria-label="Doodle colour">
+          <div class="booth-row" role="radiogroup" aria-label="Doodle colour">
+            <span class="booth-label" aria-hidden="true">ink</span>
             <button v-for="ink in inks" :key="ink.value" type="button" class="swatch" role="radio"
               :aria-checked="inkColor === ink.value" :aria-label="ink.label" :title="ink.label"
               :style="{ '--swatch': ink.value }" @click="inkColor = ink.value"></button>
-            <button type="button" class="tool-icon-button" aria-label="Undo doodle" title="Undo doodle" :disabled="!strokeCount" @click="undo">
-              <AppIcon name="mdi-undo" size="18" aria-hidden="true" />
-            </button>
+            <button type="button" class="key is-small" aria-label="Undo doodle" :disabled="!strokeCount" @click="undo">undo</button>
           </div>
-          <p class="booth-note">Doodle straight on the strip.</p>
-          <div class="booth-actions">
-            <button type="button" class="board-post" @click="save">Save strip</button>
-            <button type="button" class="garden-hint" @click="reset">Start over</button>
+          <div class="booth-row">
+            <button type="button" class="key is-primary" @click="save">Save strip</button>
+            <button type="button" class="key" @click="reset">Start over</button>
           </div>
-
-          <form v-if="!hung" class="booth-hang" @submit.prevent="hang">
-            <fieldset>
-              <legend>Hang one photo on the line</legend>
-              <div class="hang-frames">
-                <label v-for="index in 4" :key="index" class="hang-frame">
-                  <input v-model="hangIndex" type="radio" name="hang-frame" :value="index - 1" />
-                  <canvas :ref="el => thumbs[index - 1] = el" width="214" height="160" aria-hidden="true"></canvas>
-                  <span>Photo {{ index }}</span>
-                </label>
-              </div>
-            </fieldset>
-            <label class="board-name">Your name
-              <input v-model="hangName" maxlength="28" autocomplete="name" required />
-            </label>
-            <fieldset>
-              <legend>Who can see it?</legend>
-              <label class="hang-choice"><input v-model="visibility" type="radio" name="hang-visibility" value="private" required />
-                Just for Syahra</label>
-              <label class="hang-choice"><input v-model="visibility" type="radio" name="hang-visibility" value="public" />
-                OK to show on the site, after Syahra approves it</label>
-            </fieldset>
-            <p class="booth-note">Only this one frame is sent, as ASCII. Your original photos never leave this device.</p>
-            <button type="submit" class="board-post" :disabled="!canHang">{{ hanging ? 'Hanging…' : 'Hang it' }}</button>
-          </form>
-          <p v-else class="booth-hung">
-            {{ visibility === 'public' ? 'Sent! It will hang on the line once Syahra approves it.' : 'Sent to Syahra. Only she can see it.' }}
-            <NuxtLink to="/drawboard/gallery">See the line →</NuxtLink>
-          </p>
         </div>
       </div>
       <p class="board-status booth-status" role="status">{{ status }}</p>
@@ -78,24 +48,53 @@
 
     <div class="booth-tray" :class="{ open: curtainOpen, out: stripOut }">
       <div class="booth-door" aria-hidden="true">
+        <span class="booth-curtain booth-curtain-left">{{ pleats }}</span>
+        <span class="booth-curtain booth-curtain-right">{{ pleats }}</span>
         <span class="booth-slot"></span>
-        <span class="booth-curtain booth-curtain-left"></span>
-        <span class="booth-curtain booth-curtain-right"></span>
       </div>
+      <p v-if="!stripOut" class="booth-out">Your strip comes out here.</p>
       <div class="booth-strip-wrap">
         <div class="booth-strip-inner">
           <canvas ref="strip" class="booth-strip" :class="{ drawing: stage === 'strip' }" :width="strip.width" :height="strip.height"
-            data-native-cursor role="img" aria-label="Your syahramatics strip with four frames"
+            data-native-cursor role="img" aria-label="Your retromatics strip with four frames"
             @pointerdown="startStroke" @pointermove="extendStroke" @pointerup="endStroke" @pointercancel="endStroke"></canvas>
         </div>
       </div>
     </div>
+
+    <!-- The hang form reads like the back of a print: pick a frame, sign it, choose who sees it. -->
+    <form v-if="stage === 'strip' && !hung" class="booth-hang" @submit.prevent="hang">
+      <fieldset>
+        <legend>Hang one frame on the line</legend>
+        <div class="hang-frames">
+          <label v-for="index in 4" :key="index" class="hang-frame">
+            <input v-model="hangIndex" type="radio" name="hang-frame" :value="index - 1" />
+            <canvas :ref="el => thumbs[index - 1] = el" width="214" height="160" aria-hidden="true"></canvas>
+            <span>{{ index }}</span>
+          </label>
+        </div>
+      </fieldset>
+      <label class="hang-sign">
+        <input v-model="hangName" maxlength="28" autocomplete="name" required placeholder="Your name" />
+        <span>signed</span>
+      </label>
+      <fieldset>
+        <legend>Who sees it</legend>
+        <label class="hang-choice"><input v-model="visibility" type="radio" name="hang-visibility" value="private" required /> Only Syahra</label>
+        <label class="hang-choice"><input v-model="visibility" type="radio" name="hang-visibility" value="public" /> The gallery, once Syahra approves it</label>
+      </fieldset>
+      <p class="hang-note">Only this frame is sent, as ASCII. The photos themselves stay on your device.</p>
+      <button type="submit" class="key is-primary hang-submit" :disabled="!canHang">{{ hanging ? 'Hanging…' : 'Hang it' }}</button>
+    </form>
+    <p v-else-if="stage === 'strip' && hung" class="booth-hung">
+      {{ visibility === 'public' ? 'Sent. It goes on the line in the gallery once Syahra has seen it.' : 'Sent. Only Syahra will see it.' }}
+      <NuxtLink to="/drawboard/gallery">Open the gallery</NuxtLink>
+    </p>
   </section>
 </template>
 
 <script>
-import AppIcon from '../AppIcon.vue';
-import { COUNTDOWN_DIGITS, DOODLE_INKS, FILMS, STRIP, formatStripDate, frameRect, loadQr, paintDoodles, paintFrame, paintStrip, strokesForFrame, toAscii } from '../../data/boothArt';
+import { COUNTDOWN_DIGITS, DOODLE_INKS, FILMS, STRIP, formatStripDate, frameRect, lensAscii, loadQr, paintDoodles, paintFrame, paintStrip, strokesForFrame, toAscii } from '../../data/boothArt';
 import { hangPrint, paintStroke } from '../../data/drawboard';
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -103,7 +102,6 @@ const PREVIEW_INTERVAL = 80;
 
 export default {
   name: 'PhotoBooth',
-  components: { AppIcon },
   data() {
     return {
       strip: STRIP, films: FILMS, inks: DOODLE_INKS,
@@ -116,6 +114,18 @@ export default {
   computed: {
     film() { return FILMS.find(item => item.id === this.filmId); },
     countdownArt() { return COUNTDOWN_DIGITS[this.countdown].join('\n'); },
+    // Marquee bulbs and curtain pleats are plain characters, like everything else in the booth.
+    bulbs: () => 'o · '.repeat(40),
+    pleats: () => '¦'.repeat(900),
+    caption() {
+      return {
+        start: 'Four frames per strip. Photos never leave your device.',
+        camera: 'Find your angle, then start the countdown.',
+        shooting: `Frame ${this.shot + 1} of 4`,
+        developing: 'Developing your strip.',
+        strip: 'Doodle right on the strip, then save it or hang a frame.'
+      }[this.stage];
+    },
     canHang() { return !this.hanging && this.hangName.trim().length > 0 && !!this.visibility; }
   },
   created() {
@@ -154,9 +164,10 @@ export default {
   },
   methods: {
     onMotion(event) { this.reduced = event.matches; },
-    // Without a live camera the window shows the last photo taken, or a blank frame.
+    // Without a live camera the window shows the last photo taken, the lens, or a blank frame.
     paintWindow() {
-      const last = this.frames.filter(Boolean).pop() || null;
+      // Before any photo exists the window shows the lens.
+      const last = this.frames.filter(Boolean).pop() || (this.stage === 'start' ? lensAscii() : null);
       paintFrame(this.previewCtx, { x: 0, y: 0, w: STRIP.frameWidth, h: STRIP.frameHeight }, last, this.film);
     },
 
@@ -401,7 +412,7 @@ export default {
         link.href = url;
         const today = new Date();
         const pad = value => String(value).padStart(2, '0');
-        link.download = `syahramatics-${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}.png`;
+        link.download = `retromatics-${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}.png`;
         link.click();
         // Large ASCII strips can take a moment to write; revoking too early cuts the download.
         setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -433,60 +444,91 @@ export default {
 </script>
 
 <style scoped>
-.booth { --strip-width: min(100%, 340px); display: grid; grid-template-columns: minmax(0, 1fr) var(--strip-width); align-items: start; gap: 32px; margin-top: 32px; }
-.booth-machine { display: flex; flex-direction: column; gap: 16px; padding: 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
-.booth-sign { align-self: center; padding: 2px 16px; border: 1px solid var(--control-border); border-radius: 30px; color: var(--primary); font-weight: 700; letter-spacing: .08em; }
-.booth-window { position: relative; overflow: hidden; border-radius: 4px; background: #2a1823; }
+/* The booth is a physical object, so it keeps its plum body in both themes. */
+.booth { --plum: #2a1823; --plum-deep: #1c1017; --bulb: #eda6c5; --cream: #f8f0dc; --ink: #2b2228;
+  display: grid; grid-template-columns: minmax(0, 1fr) min(100%, 300px); align-items: start; gap: 28px 32px; margin-top: 28px; }
+.booth-machine { min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px 20px 18px; border-radius: 14px 14px 4px 4px; color: #f5e9ef; background: var(--plum); box-shadow: inset 0 0 0 1px rgb(237 166 197 / .18); }
+
+.booth-marquee { overflow: hidden; color: var(--bulb); font-size: .75rem; letter-spacing: .2em; line-height: 1; white-space: nowrap; text-align: center; opacity: .55; }
+.booth-sign { display: flex; flex-direction: column; align-items: center; color: #fff1f6; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.booth-sign span { margin-top: 4px; color: var(--bulb); font-size: .8rem; font-weight: 400; letter-spacing: .14em; }
+
+.booth-window { position: relative; overflow: hidden; border-radius: 3px; background: var(--plum-deep); box-shadow: 0 0 0 6px var(--plum-deep), 0 0 0 7px rgb(237 166 197 / .25); margin: 6px 7px 0; }
 .booth-preview { display: block; width: 100%; height: auto; }
 .booth-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.booth-hint { position: absolute; inset: auto 16px 16px; color: #eda6c5; font-size: .8125rem; text-align: center; }
-.booth-count { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #fff8fb; font: 700 clamp(1.1rem, 4.2vw, 2.4rem)/1 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; text-shadow: 0 0 18px rgb(237 166 197 / .9); background: rgb(42 24 35 / .6); }
+.booth-count { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #fff8fb; background: rgb(28 16 23 / .6); font: 700 clamp(1.1rem, 4.2vw, 2.4rem)/1 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
 .booth-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 260ms ease-out; }
 .booth-flash.on { opacity: 1; transition: none; }
-.booth-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; min-height: 44px; }
-.booth-controls > .board-post, .booth-actions .board-post { display: inline-flex; align-items: center; }
-.booth-progress { color: var(--muted); font-size: .875rem; }
-.booth-tools { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
-.booth-note { color: var(--muted); font-size: .8125rem; }
-.booth-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.booth-status { text-align: center; flex-basis: auto; }
-.booth-hang { display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: 100%; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border); }
-.booth-hang fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.booth-hang legend { margin-bottom: 8px; font-size: .875rem; font-weight: 700; }
-.booth-hang .board-name input { width: 100%; }
-.booth-hang .board-post { align-self: center; }
-.hang-frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.hang-frame { position: relative; display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: .75rem; text-align: center; cursor: pointer; }
-.hang-frame input { position: absolute; opacity: 0; pointer-events: none; }
-.hang-frame canvas { display: block; width: 100%; height: auto; border: 2px solid transparent; border-radius: 4px; }
-.hang-frame input:checked ~ canvas { border-color: var(--primary); }
-.hang-frame input:checked ~ span { color: var(--text); font-weight: 700; }
-.hang-frame input:focus-visible ~ canvas { outline: 2px solid var(--primary); outline-offset: 2px; }
-.hang-choice { display: flex; align-items: flex-start; gap: 10px; min-height: 36px; padding: 4px 0; font-size: .875rem; cursor: pointer; }
-.hang-choice input { margin-top: .45em; accent-color: var(--primary); }
-.booth-hung { width: 100%; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center; font-size: .875rem; }
-.booth-hung a { color: var(--primary); text-decoration: underline; text-underline-offset: 5px; }
-@media (max-width: 400px) { .hang-frames { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.booth-caption { color: rgb(245 233 239 / .78); font-size: .8125rem; text-align: center; }
 
+.booth-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; min-height: 44px; }
+.booth-tools { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.booth-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; }
+.booth-label { min-width: 3.5ch; color: rgb(245 233 239 / .6); font-size: .75rem; }
+.booth-status { min-height: 0; color: var(--bulb); text-align: center; flex-basis: auto; }
+
+/* The shared [ key ] buttons, recoloured for the plum body. */
+.booth-machine { --key-text: #f5e9ef; --key-mark: var(--bulb); --key-fill: var(--bulb); --key-on-fill: var(--plum); }
+
+.booth-machine :deep(.tool-chip) { min-height: 36px; color: rgb(245 233 239 / .7); border-radius: 3px; }
+.booth-machine :deep(.tool-chip[aria-checked="true"]) { color: #fff1f6; border-color: var(--bulb); background: rgb(237 166 197 / .14); }
+.booth-machine :deep(.swatch) { width: 22px; height: 22px; border-radius: 3px; border-color: rgb(245 233 239 / .4); }
+.booth-machine :deep(.swatch[aria-checked="true"]) { outline-color: var(--bulb); }
+
+/* Output tray: a slot behind a curtain typed out of pleat characters. */
 .booth-tray { position: relative; }
-.booth-door { position: relative; display: block; height: 56px; overflow: hidden; border: 1px solid var(--border); border-radius: 6px 6px 0 0; background: #191519; }
-.booth-slot { position: absolute; left: 10%; right: 10%; bottom: 10px; height: 6px; border-radius: 3px; background: #000; box-shadow: inset 0 1px 2px rgb(255 255 255 / .12); }
-.booth-curtain { position: absolute; top: 0; bottom: 0; width: 50.5%; background: repeating-linear-gradient(90deg, #a3386a 0 10px, #81244f 10px 18px); transition: transform 700ms var(--motion-ease-out); }
+.booth-door { position: relative; display: block; height: 64px; overflow: hidden; border-radius: 10px 10px 0 0; background: var(--plum); }
+.booth-slot { position: absolute; left: 12%; right: 12%; bottom: 12px; height: 6px; border-radius: 3px; background: #000; }
+.booth-curtain { position: absolute; z-index: 1; top: 0; bottom: 0; width: 50.5%; overflow: hidden; padding: 0 2px; color: #d9558f; background: #5c1f3d; font-size: 12px; line-height: .85; letter-spacing: -.12em; word-break: break-all; transition: transform 700ms var(--motion-ease-out); }
 .booth-curtain-left { left: 0; transform-origin: left center; }
 .booth-curtain-right { right: 0; transform-origin: right center; }
-.booth-tray.open .booth-curtain { transform: scaleX(.12); }
+.booth-tray.open .booth-curtain { transform: scaleX(.1); }
+.booth-out { margin-top: 10px; color: var(--muted); font-size: .8125rem; text-align: center; }
 .booth-strip-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 1500ms cubic-bezier(.3, .7, .2, 1); }
 .booth-tray.out .booth-strip-wrap { grid-template-rows: 1fr; }
-.booth-strip-inner { min-height: 0; overflow: hidden; padding-inline: 8%; }
-.booth-strip { display: block; width: 100%; height: auto; transform: translateY(-40%); transition: transform 1500ms cubic-bezier(.3, .7, .2, 1); box-shadow: 0 10px 28px rgb(38 20 31 / .22); touch-action: pan-y; }
+.booth-strip-inner { min-height: 0; overflow: hidden; padding-inline: 9%; }
+.booth-strip { display: block; width: 100%; height: auto; transform: translateY(-40%); transition: transform 1500ms cubic-bezier(.3, .7, .2, 1); box-shadow: 0 10px 24px rgb(38 20 31 / .28); touch-action: pan-y; }
 .booth-tray.out .booth-strip { transform: none; }
 .booth-strip.drawing { touch-action: none; cursor: crosshair; }
+
+/* Marquee bulbs only chase while the booth is busy, then settle. */
+@media (prefers-reduced-motion: no-preference) {
+  .booth.is-live .booth-marquee { opacity: 1; animation: bulbs 900ms steps(2, jump-none) infinite; }
+}
+@keyframes bulbs { to { text-indent: -2ch; } }
+
+/* The back of the print. */
+.booth-hang { grid-column: 1; display: grid; gap: 16px; padding: 20px 22px 22px; border-radius: 2px; color: var(--ink); background: var(--cream); box-shadow: 0 1px 1px rgb(39 21 4 / .14), 0 10px 24px -8px rgb(55 35 9 / .3); }
+.booth-hang fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.booth-hang legend { margin-bottom: 8px; font-size: .875rem; font-weight: 700; }
+.hang-frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hang-frame { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #6f5b4b; font-size: .75rem; cursor: pointer; }
+.hang-frame input { position: absolute; opacity: 0; pointer-events: none; }
+.hang-frame canvas { display: block; width: 100%; height: auto; outline: 2px solid transparent; outline-offset: 2px; }
+.hang-frame input:checked ~ canvas { outline-color: #a3386a; }
+.hang-frame input:checked ~ span { color: var(--ink); font-weight: 700; }
+.hang-frame input:focus-visible ~ canvas { outline: 2px dashed #a3386a; }
+.hang-sign { display: flex; flex-direction: column; gap: 2px; }
+.hang-sign input { min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1.5px solid var(--ink); color: var(--ink); background: transparent; font-size: 1.05rem; }
+.hang-sign input::placeholder { color: #8a7768; }
+.hang-sign input:focus-visible { outline: 2px solid #a3386a; outline-offset: 4px; }
+.hang-sign span { color: #6f5b4b; font-size: .75rem; }
+.hang-choice { display: flex; align-items: flex-start; gap: 10px; min-height: 36px; padding: 4px 0; font-size: .875rem; cursor: pointer; }
+.hang-choice input { margin-top: .4em; accent-color: #a3386a; }
+.hang-note { color: #6f5b4b; font-size: .8125rem; }
+.booth-hang { --key-mark: #a3386a; --key-fill: var(--ink); --key-on-fill: var(--cream); }
+.hang-submit { justify-self: start; }
+.booth-hung { grid-column: 1; padding: 16px 20px; border-radius: 2px; color: var(--ink); background: var(--cream); font-size: .875rem; }
+.booth-hung a { color: #a3386a; text-decoration: underline; text-underline-offset: 4px; }
 
 .booth.is-still .booth-curtain, .booth.is-still .booth-strip-wrap, .booth.is-still .booth-strip, .booth.is-still .booth-flash { transition: none; }
 
 @media (max-width: 760px) {
-  .booth { grid-template-columns: 1fr; gap: 20px; }
-  .booth-tray { width: var(--strip-width); margin-inline: auto; }
-  .booth-machine { padding: 12px; }
+  .booth { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .booth-tray { width: min(100%, 300px); margin-inline: auto; }
+  .booth-machine { padding: 16px 12px 14px; }
+  .booth-hang { grid-column: auto; padding: 18px 16px; }
+  .booth-hung { grid-column: auto; }
 }
+@media (max-width: 400px) { .hang-frames { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
