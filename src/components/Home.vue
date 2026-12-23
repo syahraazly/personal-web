@@ -1,7 +1,7 @@
 <template>
   <section id="home" class="home" aria-labelledby="hero-heading">
     <div class="home-introduction">
-      <p class="garden-preamble"><span class="bio-ink">PRODUCT &amp; PROJECT MANAGEMENT · JAKARTA</span></p>
+      <p class="garden-preamble"><span class="bio-ink">PRODUCT &amp; PROJECT MANAGEMENT · JAKARTA<span class="preamble-sep"> · </span></span><span class="preamble-age"><span class="bio-ink"><AgeCounter /> YRS</span></span></p>
       <div class="hero-copy">
         <h1 id="hero-heading" ref="scramble" class="scramble-title"
           @pointerenter="replayScramble" @focusin="replayScramble" tabindex="0" role="text" aria-label="Hi, I'm Syahra."><span aria-hidden="true">{{ scrambledTitle }}</span><span class="scramble-caret" aria-hidden="true"></span></h1>
@@ -27,11 +27,12 @@
 </template>
 
 <script>
+import AgeCounter from './AgeCounter.vue';
 import HeroChip from './HeroChip.vue';
 
 export default {
   name: 'HomeView',
-  components: { HeroChip },
+  components: { AgeCounter, HeroChip },
   data: () => ({ phrase: "Hi, I'm Syahra.", scrambledTitle: '', clock: 0, cells: [], animation: null, reducedMotion: false }),
   mounted() {
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -87,8 +88,11 @@ export default {
   .hero-status { animation: hero-status-pulse 2.4s ease-in-out infinite; }
 }
 @keyframes hero-status-pulse { 50% { box-shadow: 0 0 0 .32em rgb(47 191 113 / 0); } }
+.preamble-age { white-space: nowrap; }
 /* Phones: keep both hero buttons on one line so they clear the dock on a typical screen. */
 @media (max-width: 640px) {
+  .preamble-sep { display: none; }
+  .preamble-age { display: block; margin-top: 2px; }
   .hero-about { line-height: 1.8; }
   .hero-make { flex-wrap: nowrap; gap: 8px; }
   .hero-make .garden-hint { padding: 4px 12px; font-size: .8125rem; white-space: nowrap; }
