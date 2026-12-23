@@ -154,7 +154,7 @@ export default {
 </script>
 
 <style scoped>
-.xp-list { margin: 0; padding: 0; list-style: none; max-width: 820px; }
+.xp-list { margin: 0; padding: 0; list-style: none; }
 .xp-row + .xp-row { border-top: 1px solid var(--border); }
 .xp-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 20px; align-items: center; gap: 4px 16px; width: 100%; padding: 14px 8px; border: 0; border-radius: 6px; color: var(--text); background: transparent; text-align: left; }
 .xp-head:not(.xp-static):hover { background: var(--surface-soft); }
@@ -168,8 +168,8 @@ export default {
 .xp-head[aria-expanded="true"] .xp-chevron { transform: rotate(180deg); color: var(--primary); }
 .xp-points { margin: 0 0 16px; padding: 0 8px 0 calc(8px + 44px + 16px + 18px); list-style: disc; color: var(--muted); font-size: .9375rem; }
 .xp-points li + li { margin-top: 8px; }
-.xp-subheading { max-width: 820px; margin-top: 40px; margin-bottom: 8px; padding-top: 28px; border-top: 1px solid var(--border); font-size: 1.25rem; }
-.xp-engineering { max-width: 820px; margin-top: 20px; color: var(--muted); }
+.xp-subheading { margin-top: 40px; margin-bottom: 8px; padding-top: 28px; border-top: 1px solid var(--border); font-size: 1.25rem; }
+.xp-engineering { margin-top: 20px; color: var(--muted); }
 .xp-engineering strong { color: var(--text); font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) {
   .xp-chevron { transition: transform 180ms var(--motion-ease-out); }

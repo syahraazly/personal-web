@@ -10,18 +10,16 @@
         </a>
       </li>
     </ul>
-    <ProfileAssistant />
   </section>
 </template>
 
 <script>
 import AppIcon from './AppIcon.vue';
 import { connectLinks } from '../data/profile';
-import ProfileAssistant from './ProfileAssistant.vue';
 
 export default {
   name: 'AppContact',
-  components: { AppIcon, ProfileAssistant },
+  components: { AppIcon },
   data: () => ({ links: connectLinks.filter(link => link.href) }),
   methods: {
     external(link) {

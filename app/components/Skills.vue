@@ -27,7 +27,7 @@ export default {
 </script>
 
 <style scoped>
-.skill-groups { display: grid; gap: 28px; max-width: 820px; }
+.skill-groups { display: grid; gap: 28px; }
 .skill-group h3 { margin-bottom: 10px; color: var(--muted); font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .skill-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .skill-chips li { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); font-size: .875rem; }

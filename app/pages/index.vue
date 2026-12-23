@@ -1,26 +1,16 @@
 <template>
-  <div class="site-shell">
+  <div class="site-shell" :style="{ '--garden-opacity': gardenOpacity }">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <LilyGarden ref="garden" :is-dark="isDark" :active="gardenVisible" :depth="gardenDepth" :quiet="writing" :interactive="activeSection === 'home' || activeSection === 'contact'" :paused="reducedMotion" />
-    <div v-if="activeSection === 'project' || activeSection === 'experience'" class="reading-butterflies" aria-hidden="true">
-      <span class="garden-butterfly garden-butterfly-one"></span>
-      <span class="garden-butterfly garden-butterfly-two"></span>
-    </div>
-    <Navbar :is-dark="isDark" :active-section="activeSection" @toggle-theme="toggleTheme" />
+    <Navbar :is-dark="isDark" :scrolled="scrolled" :active-section="activeSection" @toggle-theme="toggleTheme" />
     <main id="main-content" ref="main" tabindex="-1">
       <div class="garden-opening">
         <Home />
       </div>
       <div class="reading-sections">
-        <div class="projects-section">
-          <Project />
-        </div>
-        <div class="experience-section">
-          <Experience />
-        </div>
-        <div class="skills-band">
-          <Skills />
-        </div>
+        <Project />
+        <Experience />
+        <Skills />
         <Drawboard />
       </div>
       <div class="garden-contact" @focusin="writing = $event.target.matches('input, textarea')" @focusout="writing = false">
@@ -51,7 +41,7 @@ export default {
   // Rendered on the server: anything that needs window, localStorage or layout waits for
   // mounted(). The theme itself is already on <html> from the head script in nuxt.config.
   data() {
-    return { isDark: true, activeSection: 'home',
+    return { isDark: true, activeSection: 'home', scrolled: false, gardenOpacity: 1,
       writing: false, gardenVisible: true, gardenDepth: 0, reducedMotion: false, frame: null };
   },
   mounted() {
@@ -98,10 +88,15 @@ export default {
       this.activeSection = visible.length ? visible[visible.length - 1].id : 'home';
       const home = bounds[0];
       const contact = bounds[bounds.length - 1];
-      const activeReading = ['project', 'experience'].includes(this.activeSection);
-      this.gardenVisible = home.bottom > 0 || contact.top < viewport || activeReading;
-      this.gardenDepth = this.reducedMotion ? 0 :
-        Math.min(1, Math.max(0, -home.top / Math.min(home.height, viewport)));
+      // The garden stays behind every section but dims past the hero, and only animates
+      // while the hero or the contact section is on screen.
+      const heroProgress = Math.min(1, Math.max(0, -home.top / Math.min(home.height, viewport)));
+      // The camera only dips slightly, so the meadow stays at the bottom of the screen
+      // instead of rising behind the text as a band of colour.
+      this.gardenOpacity = Number((1 - .7 * heroProgress).toFixed(3));
+      this.gardenVisible = home.bottom > 0 || contact.top < viewport;
+      this.gardenDepth = this.reducedMotion ? 0 : heroProgress * .18;
+      this.scrolled = window.scrollY > 24;
     },
     updateMotion(event) { this.reducedMotion = event.matches; this.queueScroll(); },
     toggleTheme() {
@@ -113,7 +108,5 @@ export default {
 </script>
 
 <style scoped>
-.skills-band { background: var(--background); border-bottom: 1px solid var(--border); }
-/* Room for the fixed dock so it never covers the footer. */
-.garden-contact { padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
+.garden-contact { padding-bottom: env(safe-area-inset-bottom, 0px); }
 </style>

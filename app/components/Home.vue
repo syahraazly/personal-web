@@ -12,7 +12,7 @@
           based in
           <HeroChip :order="2" tile="chip-city"><template #icon><svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#fbe3ee" /><circle cx="18.5" cy="5.5" r="2.4" fill="#f3d36b" /><rect x="5" y="19" width="14" height="3" rx=".6" fill="#a3386a" /><path d="M10.7 19 11.4 9.6h1.2l.7 9.4Z" fill="#6b2346" /><rect x="10.4" y="8.8" width="3.2" height=".9" rx=".3" fill="#6b2346" /><ellipse cx="12" cy="7.2" rx="1.2" ry="1.7" fill="#d9a441" /></svg></template>Jakarta</HeroChip>.
           <a class="hero-about-link hero-open" href="#contact">Open to new roles<span class="hero-status" aria-hidden="true"></span></a></span></p>
-        <p class="hero-context"><span class="bio-ink">I work with teams to understand what people need, decide what to build, and plan the work.</span></p>
+        <p class="hero-context"><span class="bio-ink">I work with teams to understand what people need, decide what to build, and plan the work. Currently learning DevOps.</span></p>
       </div>
       <div class="hero-make" aria-label="Leave something for me">
         <NuxtLink class="garden-hint" :to="{ path: '/drawboard', query: { mode: 'booth' } }">

@@ -78,3 +78,24 @@ previous visual design have been removed from the active entry point.
 This project retains its existing GitHub/Vercel arrangement. The design builds on
 the latest repository project data and assets, with the pink garden presentation
 and updated career narrative applied together.
+
+## Clean revamp (December 2026)
+
+This supersedes the layout, navigation and garden notes above where they differ.
+
+- Layout: one 880px reading column for every section and inner page, with even
+  vertical rhythm and no tinted section bands.
+- Garden: the ASCII lily garden stays behind the whole page. It is full strength
+  behind the hero, dims to 30% behind the reading sections, and only animates while
+  the hero or the contact section is on screen. The camera barely dips, so the meadow
+  stays at the bottom of the screen. Hero text sits on one soft pool of background
+  instead of per-line highlight boxes.
+- ASCII: flowers are drawn with fill glyphs and direction strokes (/ \ | -), clouds are
+  typed, section titles open with the `.:*~*:.` flourish (hidden from screen readers),
+  inner pages carry a fading strip of the ASCII lily artwork, and project previews sit
+  on it too. Booth photos map tones to measured glyph coverage.
+- Navigation: a fixed top bar on the home page (Work, Experience, Draw, Contact and the
+  theme toggle) that gains a blurred backdrop once the page scrolls; inner pages use
+  the same bar with contextual links. The bottom dock and the profile Q&A are removed.
+- Positioning: Product & Project Management first, with the software engineering
+  background, and currently learning DevOps.
