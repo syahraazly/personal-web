@@ -102,6 +102,8 @@ export default {
 /* The ASCII lily backdrop is 16:9, so the frame matches it; screenshots keep their own ratio. */
 .pj-media { display: flex; align-items: center; justify-content: center; gap: 4%; aspect-ratio: 16 / 9; padding: 5%; overflow: hidden; border-radius: 6px; background: #fde9ef var(--pj-backdrop) center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--border); }
 .pj-media img { display: block; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 26px rgb(38 20 31 / .24); }
+/* Phones are tall, so they get more room above and below than the wide screenshots. */
+.pj-media.is-phone { padding-block: 9%; }
 .pj-media.is-phone img { height: 100%; max-width: 30%; border-radius: 10px; }
 .pj-card h3 { margin-top: 12px; font-size: .9375rem; font-weight: 700; line-height: 1.6; }
 .pj-card p { color: var(--muted); font-size: .8125rem; line-height: 1.6; }
