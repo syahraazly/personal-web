@@ -1,7 +1,7 @@
 <template>
   <header class="top-bar" :class="{ 'is-overlay': overlay, 'is-scrolled': overlay && scrolled, 'has-phone-links': keepLinksOnPhone }">
     <NuxtLink class="top-identity" :to="homeTo" aria-label="Syahra Zulya, home">
-      <img src="/avatar-syahraazly.png" alt="" width="40" height="40" />
+      <img src="/avatar-syahraazly.svg" alt="" width="40" height="40" />
       <span>Syahra Zulya</span>
     </NuxtLink>
     <div class="top-actions">

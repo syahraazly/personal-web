@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="26 40 148 148" role="img" aria-label="Illustrated portrait of Syahra">
+  <rect width="200" height="200" fill="#fff"/>
+  <g stroke="#1a1a1a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- cream top with small blue flowers, like the print on the hijab -->
+    <path d="M8 202 C14 177 42 163 70 159 H130 C158 163 186 177 192 202 Z" fill="#ece4d8"/>
+    <!-- hijab: close over the head, wrapped under the chin, draped over the chest -->
+    <path d="M100 55 C76 55 61 73 60 99 C59 123 63 139 71 150 C58 156 47 168 43 183 C61 190 80 192 100 192 C120 192 139 190 157 183 C153 168 142 156 129 150 C137 139 141 123 140 99 C139 73 124 55 100 55 Z" fill="#dbe3ee"/>
+    <!-- face -->
+    <path d="M100 71 C84 71 74 83 74 100 V111 C74 130 86 143 100 143 C114 143 126 130 126 111 V100 C126 83 116 71 100 71 Z" fill="#fff"/>
+  </g>
+  <!-- the hijab's blue edge, just outside the face -->
+  <path d="M100 66.5 C81 66.5 69.5 80.5 69.5 100 V111 C69.5 133 83 147.5 100 147.5 C117 147.5 130.5 133 130.5 111 V100 C130.5 80.5 119 66.5 100 66.5 Z" stroke="#93aacb" stroke-width="3" fill="none"/>
+  <!-- soft folds under the chin -->
+  <g stroke="#a3b1c4" stroke-width="2.4" stroke-linecap="round" fill="none">
+    <path d="M77 153 C88 161 112 161 123 153"/>
+    <path d="M64 163 C75 175 89 180 98.5 180.5 M101.5 180.5 C111 180 125 175 136 163"/>
+  </g>
+  <g fill="#93aacb">
+    <circle cx="27" cy="190" r="3"/><circle cx="31" cy="186" r="3"/><circle cx="35" cy="190" r="3"/><circle cx="33" cy="195" r="3"/><circle cx="29" cy="195" r="3"/>
+    <circle cx="165" cy="190" r="3"/><circle cx="169" cy="186" r="3"/><circle cx="173" cy="190" r="3"/><circle cx="171" cy="195" r="3"/><circle cx="167" cy="195" r="3"/>
+  </g>
+  <circle cx="31" cy="191" r="1.6" fill="#f4e7c9"/><circle cx="169" cy="191" r="1.6" fill="#f4e7c9"/>
+  <!-- blush -->
+  <ellipse cx="83" cy="117" rx="5.5" ry="3.2" fill="#f7c5cd"/>
+  <ellipse cx="117" cy="117" rx="5.5" ry="3.2" fill="#f7c5cd"/>
+  <!-- brows, eyes, nose -->
+  <g stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" fill="none">
+    <path d="M84 96 C87 94 92 94 95 95.5"/>
+    <path d="M105 95.5 C108 94 113 94 116 96"/>
+    <path d="M100.5 106 C98.5 110 98.5 114 101.5 114.5" stroke-width="2.2"/>
+  </g>
+  <circle cx="89.5" cy="103.5" r="3.4" fill="#1a1a1a"/><circle cx="110.5" cy="103.5" r="3.4" fill="#1a1a1a"/>
+  <circle cx="90.6" cy="102.4" r="1.1" fill="#fff"/><circle cx="111.6" cy="102.4" r="1.1" fill="#fff"/>
+  <!-- an open smile in her red lipstick -->
+  <path d="M91 121 C96 119.5 104 119.5 109 121 C108.5 128 104.5 131.5 100 131.5 C95.5 131.5 91.5 128 91 121 Z" fill="#d9655a" stroke="#1a1a1a" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M93.2 122.6 C97 121.8 103 121.8 106.8 122.6 C106.4 124.2 93.6 124.2 93.2 122.6 Z" fill="#fff"/>
+</svg>
