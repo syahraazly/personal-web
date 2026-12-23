@@ -23,7 +23,8 @@ export const featuredProjects = [
           image: { src: '/projects/saras-home.png', alt: 'SARAS home screen and daily care plan', width: 1206, height: 2622 },
           screens: [
             { src: '/projects/saras-home.png', alt: 'SARAS home screen with a checkup reminder and daily care plan', width: 1206, height: 2622 },
-            { src: '/projects/saras-consultation.png', alt: 'SARAS checkup screen with notes and consultation options', width: 1206, height: 2622 }
+            { src: '/projects/saras-consultation.png', alt: 'SARAS checkup screen with notes and consultation options', width: 1206, height: 2622 },
+            { src: '/projects/saras-checkup-detail.png', alt: 'SARAS checkup detail with logged symptoms, questions for the doctor and health readings', width: 1320, height: 2868 }
           ],
           tools: ['Siri UI', 'Sketch', 'UserNotifications', 'Foundation Models', 'Miro', 'Jira', 'WidgetKit'],
           purpose: 'A pregnancy companion that helps users prepare questions for checkups, keep visit notes organized, and follow daily care plans with Siri.',
@@ -45,6 +46,11 @@ export const featuredProjects = [
           category: 'Game Jam · Puzzle game',
           role: 'Producer & Project Support',
           image: { src: '/projects/mori-chan.jpg', alt: 'Mori-chan game opening scene', caption: 'Mori-chan opening scene', width: 552, height: 1200 },
+          screens: [
+            { src: '/projects/mori-chan.jpg', alt: 'Mori-chan game opening scene', width: 552, height: 1200 },
+            { src: '/projects/morichan-chapter.png', alt: 'A Mori-chan level: Mori on floating platforms under a night sky, with petals to collect', width: 1206, height: 2622 },
+            { src: '/projects/morichan-map.png', alt: 'Mori Journey chapter map, with Chapter IV marked coming soon', width: 1206, height: 2622 }
+          ],
           tools: ['Miro', 'Affinity', 'Procreate', 'UIKit', 'SpriteKit'],
           purpose: 'A 2D perspective puzzle adventure where players move fragmented platforms to guide Mori home.',
           summary: 'I coordinated tasks, priorities, and assets, contributed to development, and tested gameplay. Our team delivered three playable chapters in about ten days.',

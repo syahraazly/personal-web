@@ -48,8 +48,8 @@ export const engineeringProjects = [
     link: 'https://testflight.apple.com/join/esSGgQVj',
     images: [
       { src: '/fitchick-collect.jpeg', alt: 'FitChick collection screen', width: 588, height: 1280 },
-      { src: '/fitchick-home.jpeg', alt: 'FitChick walking companion home screen', width: 588, height: 1280 },
-      { src: '/fitchick-reward.jpeg', alt: 'FitChick rewards screen', width: 588, height: 1280 }
+      { src: '/projects/fitchick-home.png', alt: 'FitChick home: the chick companion above daily step goals with coins to collect', width: 1206, height: 2622 },
+      { src: '/projects/fitchick-reward.png', alt: 'FitChick reward chest, opened with coins earned from walking', width: 1206, height: 2622 }
     ]
   }
 ];
