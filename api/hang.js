@@ -93,8 +93,11 @@ module.exports = async (req, res) => {
     const detail = await response.json().catch(() => ({}));
     if (detail.message === 'rate_limited') return fail(res, 429, 'You have hung a few already. Try again in a little while.');
     if (detail.message === 'busy') return fail(res, 429, 'The line is busy right now. Try again in a minute.');
-    return fail(res, 502, 'Could not hang it right now. Try again in a moment.');
+    // Keep the full reason in the Vercel logs; the visitor only sees the database error code.
+    console.error('booth_prints insert failed', response.status, detail.code, detail.message, detail.hint);
+    return res.status(502).json({ ok: false, error: 'Could not hang it right now. Try again in a moment.', code: detail.code || `http_${response.status}` });
   } catch (error) {
-    return fail(res, 502, 'Could not hang it right now. Try again in a moment.');
+    console.error('booth_prints insert threw', error.message);
+    return res.status(502).json({ ok: false, error: 'Could not hang it right now. Try again in a moment.', code: 'network' });
   }
 };
