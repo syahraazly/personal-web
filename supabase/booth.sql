@@ -1,4 +1,4 @@
--- Syahramatics booth prints. Run once in the Supabase SQL editor after drawboard.sql.
+-- Retromatics booth prints. Run in the Supabase SQL editor after drawboard.sql; safe to run again.
 -- This adds a new table only; the drawings table and its rows are not touched.
 --
 -- Visitors never write here directly: /api/hang validates each print and inserts it
