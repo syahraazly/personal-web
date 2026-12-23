@@ -6,7 +6,7 @@ export const engineeringProjects = [
     role: 'Frontend Developer · Backend support',
     summary: 'An internal control center and approval portal for operational requests and customer-facing features in Octomobile mobile banking.',
     contribution: 'Enhanced credit-card promotion management, configured card offerings, and built reporting and history views that trace requests through their workflows.',
-    stack: ['Vue.js', 'Spring Boot', 'Oracle DB'],
+    stack: ['Vue.js', 'Quasar', 'Spring Boot', 'Oracle DB'],
     access: 'Internal project',
     images: [{ src: '/octomobile-promotion.png', alt: 'Octomobile Portal promotion management screen', width: 1325, height: 631 }]
   },
@@ -48,8 +48,8 @@ export const engineeringProjects = [
     link: 'https://testflight.apple.com/join/esSGgQVj',
     images: [
       { src: '/fitchick-collect.jpeg', alt: 'FitChick collection screen', width: 588, height: 1280 },
-      { src: '/fitchick-home.jpeg', alt: 'FitChick walking companion home screen', width: 588, height: 1280 },
-      { src: '/fitchick-reward.jpeg', alt: 'FitChick rewards screen', width: 588, height: 1280 }
+      { src: '/projects/fitchick-home.png', alt: 'FitChick home: the chick companion above daily step goals with coins to collect', width: 1206, height: 2622 },
+      { src: '/projects/fitchick-reward.png', alt: 'FitChick reward chest, opened with coins earned from walking', width: 1206, height: 2622 }
     ]
   }
 ];

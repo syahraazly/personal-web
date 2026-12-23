@@ -8,10 +8,11 @@ const ICONS = {
   'Siri UI': APPLE, UserNotifications: APPLE, 'Foundation Models': APPLE,
   Jira: { brand: 'jira' }, Miro: { brand: 'miro', mono: true }, Sketch: { brand: 'sketch' },
   Affinity: { brand: 'affinity', mono: true },
-  JavaScript: { brand: 'javascript' }, 'Vue.js': { brand: 'vuedotjs' }, PHP: { brand: 'php' }, Laravel: { brand: 'laravel' },
+  JavaScript: { brand: 'javascript' }, 'Vue.js': { brand: 'vuedotjs' }, Quasar: { brand: 'quasar', mono: true }, PHP: { brand: 'php' }, Laravel: { brand: 'laravel' },
   Go: { brand: 'go' }, Gin: { brand: 'gin' },
   'Spring Boot': { brand: 'springboot' }, MySQL: { brand: 'mysql' }, PostgreSQL: { brand: 'postgresql' },
-  'Oracle DB': { brand: 'oracle' }, Git: { brand: 'git' }, Postman: { brand: 'postman' },
+  Supabase: { brand: 'supabase' }, 'Oracle DB': { brand: 'oracle' }, Git: { brand: 'git' }, Postman: { brand: 'postman' },
+  Claude: { brand: 'claude' }, Codex: { brand: 'openai', mono: true },
   'REST API': { mdi: 'mdi-api' }, 'REST APIs': { mdi: 'mdi-api' }, SQL: { mdi: 'mdi-database' },
   'User research': { mdi: 'mdi-account-search-outline' }, 'Requirements & user flows': { mdi: 'mdi-format-list-checks' },
   Prioritization: { mdi: 'mdi-chart-timeline-variant' }, 'Stakeholder coordination': { mdi: 'mdi-account-group-outline' },
@@ -24,5 +25,6 @@ export const iconFor = name => ICONS[name] || { initial: name.charAt(0) };
 export const skillGroups = [
   { title: 'Product', skills: ['User research', 'Requirements & user flows', 'Prioritization', 'Stakeholder coordination', 'QA & testing', 'Jira', 'Miro', 'Sketch'] },
   { title: 'iOS', skills: ['Swift', 'SwiftUI', 'UIKit', 'SpriteKit', 'WidgetKit', 'TestFlight'] },
-  { title: 'Web & data', skills: ['JavaScript', 'Vue.js', 'Go', 'Gin', 'PHP', 'Laravel', 'Spring Boot', 'REST APIs', 'MySQL', 'PostgreSQL', 'Oracle DB', 'Git', 'Postman'] }
+  { title: 'Web & data', skills: ['JavaScript', 'Vue.js', 'Quasar', 'Go', 'Gin', 'PHP', 'Laravel', 'Spring Boot', 'REST APIs', 'MySQL', 'PostgreSQL', 'Supabase', 'Oracle DB', 'Git', 'Postman'] },
+  { title: 'AI tools', skills: ['Claude', 'Codex'] }
 ];
