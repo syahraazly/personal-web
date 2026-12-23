@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 76 408 408" fill="none">
+  <title>Syahra</title>
+  <rect width="600" height="600" fill="#fff"/>
+  <g stroke="#1c1c1c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- ribbed cream top -->
+    <path d="M16 600 C34 522 96 482 164 470 L436 470 C504 482 566 522 584 600 Z" fill="#ece4d8"/>
+    <path d="M92 540 L84 600 M128 512 L120 600 M472 512 L480 600 M508 540 L516 600" stroke-width="5" opacity=".25"/>
+  </g>
+  <g transform="rotate(-4 300 300)" stroke="#1c1c1c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the hijab as one piece: round over the head, wrapped under the chin, falling to the shoulders -->
+    <path d="M300 104 C204 104 152 164 150 248 C148 312 162 360 184 398 C150 444 118 508 106 604 L494 604 C482 508 450 444 416 398 C438 360 452 312 450 248 C448 164 396 104 300 104 Z" fill="#e6edf5"/>
+    <path d="M214 156 C252 128 334 120 386 146" stroke-width="6" opacity=".25"/>
+    <!-- shadow and fold where the fabric wraps under the chin -->
+    <path d="M224 372 C244 412 272 430 300 432 C328 430 356 412 376 372 C372 420 338 452 300 454 C262 452 228 420 224 372 Z" fill="#c9d4e2" stroke="none"/>
+    <path d="M226 418 C252 446 278 458 300 459 C322 458 348 446 374 418" stroke-width="7"/>
+    <path d="M168 476 C246 500 340 528 436 604" stroke-width="8"/>
+    <path d="M150 530 C200 552 246 578 272 604" stroke-width="6" opacity=".3"/>
+    <!-- the blue printed edge of the hijab around the face -->
+    <path d="M300 186 C360 186 404 222 406 282 C408 350 362 428 300 428 C238 428 192 350 194 282 C196 222 240 186 300 186 Z" fill="#8fa8c8" stroke-width="8"/>
+    <!-- face -->
+    <path d="M300 204 C350 204 388 232 390 284 C392 342 352 412 300 412 C248 412 208 342 210 284 C212 232 250 204 300 204 Z" fill="#fff" stroke-width="8"/>
+  </g>
+  <!-- floral print on the drape -->
+  <g fill="#9fb4cf">
+    <g transform="translate(212 534) rotate(-10)">
+      <ellipse cx="0" cy="-11" rx="7" ry="11"/><ellipse cx="11" cy="0" rx="11" ry="7"/><ellipse cx="0" cy="11" rx="7" ry="11"/><ellipse cx="-11" cy="0" rx="11" ry="7"/>
+    </g>
+    <g transform="translate(384 520) rotate(20) scale(.8)">
+      <ellipse cx="0" cy="-11" rx="7" ry="11"/><ellipse cx="11" cy="0" rx="11" ry="7"/><ellipse cx="0" cy="11" rx="7" ry="11"/><ellipse cx="-11" cy="0" rx="11" ry="7"/>
+    </g>
+    <g transform="translate(330 584) rotate(5) scale(.7)">
+      <ellipse cx="0" cy="-11" rx="7" ry="11"/><ellipse cx="11" cy="0" rx="11" ry="7"/><ellipse cx="0" cy="11" rx="7" ry="11"/><ellipse cx="-11" cy="0" rx="11" ry="7"/>
+    </g>
+  </g>
+  <g fill="#f4e7c9">
+    <circle cx="212" cy="534" r="5"/><circle cx="384" cy="520" r="4"/><circle cx="330" cy="584" r="3.5"/>
+  </g>
+  <!-- face details, tilted with the head -->
+  <g transform="rotate(-4 300 300)">
+    <ellipse cx="240" cy="338" rx="21" ry="12" fill="#ffd0cf"/>
+    <ellipse cx="360" cy="338" rx="21" ry="12" fill="#ffd0cf"/>
+    <path d="M272 360 C283 351 294 351 300 356 C306 351 317 351 328 360 C318 376 282 376 272 360 Z" fill="#e0604f"/>
+    <g stroke="#1c1c1c" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M244 262 C255 253 271 252 283 258" stroke-width="8"/>
+      <path d="M317 258 C329 252 345 253 356 262" stroke-width="8"/>
+      <path d="M245 288 C252 276 272 274 281 285 M245 288 L238 283" stroke-width="6"/>
+      <path d="M319 285 C328 274 348 276 355 288 M355 288 L362 283" stroke-width="6"/>
+      <path d="M297 306 C291 320 294 330 306 329" stroke-width="6"/>
+      <path d="M272 360 C288 365 312 365 328 360" stroke-width="4"/>
+    </g>
+    <ellipse cx="263" cy="294" rx="12" ry="14" fill="#1c1c1c"/>
+    <ellipse cx="337" cy="294" rx="12" ry="14" fill="#1c1c1c"/>
+    <circle cx="267" cy="289" r="4" fill="#fff"/>
+    <circle cx="341" cy="289" r="4" fill="#fff"/>
+  </g>
+</svg>
