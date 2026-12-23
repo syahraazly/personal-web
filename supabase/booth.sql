@@ -28,6 +28,9 @@ alter table public.booth_prints enable row level security;
 -- The site's publishable key may read approved public prints, and only these columns.
 revoke all on public.booth_prints from anon, authenticated;
 grant select (id, created_at, name, film, ascii, doodle) on public.booth_prints to anon, authenticated;
+-- The secret key bypasses row level security but not grants, and newer projects no longer
+-- grant new tables to service_role automatically.
+grant select, insert on public.booth_prints to service_role;
 
 drop policy if exists "Approved public prints are visible" on public.booth_prints;
 create policy "Approved public prints are visible" on public.booth_prints
