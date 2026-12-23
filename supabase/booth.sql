@@ -2,9 +2,9 @@
 -- This adds a new table only; the drawings table and its rows are not touched.
 --
 -- Visitors never write here directly: /api/hang validates each print and inserts it
--- with the project's secret key. Visitors can only read public prints Syahra approved.
--- To approve one, set approved = true in the Table Editor. Private prints
--- (visibility = 'private') are never readable from the site.
+-- with the project's secret key. Public prints are approved as they are hung, so they show
+-- on the site at once; to take one down, set approved = false in the Table Editor. Private
+-- prints (visibility = 'private') are never readable from the site.
 
 create table if not exists public.booth_prints (
   id uuid primary key default gen_random_uuid(),
@@ -49,7 +49,8 @@ begin
     raise exception 'busy' using errcode = 'P0001';
   end if;
   new.name := btrim(new.name);
-  new.approved := false;
+  -- Public prints go straight on the line; private ones never do.
+  new.approved := new.visibility = 'public';
   return new;
 end $$;
 

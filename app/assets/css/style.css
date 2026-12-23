@@ -306,7 +306,6 @@ html.custom-cursor [data-native-cursor], html.native-cursor-drag, html.native-cu
 .board-status a { color: var(--primary); text-decoration: underline; text-underline-offset: 5px; }
 .gallery-empty { margin-top: 40px; color: var(--muted); }
 
-.gallery-more { margin-top: 32px; }
 @media (max-width: 640px) {
 
   .drawboard-main { padding-block: 40px 56px; }

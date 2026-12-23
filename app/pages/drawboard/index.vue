@@ -3,7 +3,7 @@
     <PageHeader :links="[{ label: 'Gallery', to: '/drawboard/gallery' }, { label: 'Portfolio', to: '/#drawboard' }]" />
     <main class="section drawboard-main">
       <h1>Draw something about me</h1>
-      <p class="detail-purpose">Take a strip in the retromatics booth or draw on the board. Drawings go on the line in the gallery right away; booth frames you hang wait until I’ve seen them.</p>
+      <p class="detail-purpose">Take a strip in the retromatics booth or draw on the board. Whatever you post or hang goes on the line in the gallery right away.</p>
 
       <div class="text-switch is-large mode-switch" role="radiogroup" aria-label="Booth or drawing board">
         <template v-for="(item, index) in modes" :key="item.id">

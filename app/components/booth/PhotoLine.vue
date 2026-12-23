@@ -31,7 +31,7 @@
 
 <script>
 import AppIcon from '../AppIcon.vue';
-// A sagging line of analog prints: drawings from the drawboard and approved booth
+// A sagging line of analog prints: drawings from the drawboard and public booth
 // prints. Each print hangs a little lower towards the middle of the line. Booth prints
 // are clipped-on instant photos; drawings are taped-up sheets of cream paper.
 import { BOARD, renderDrawing } from '../../data/drawboard';

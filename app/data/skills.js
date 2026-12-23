@@ -8,7 +8,7 @@ const ICONS = {
   'Siri UI': APPLE, UserNotifications: APPLE, 'Foundation Models': APPLE,
   Jira: { brand: 'jira' }, Miro: { brand: 'miro', mono: true }, Sketch: { brand: 'sketch' },
   Affinity: { brand: 'affinity', mono: true },
-  JavaScript: { brand: 'javascript' }, 'Vue.js': { brand: 'vuedotjs' }, Laravel: { brand: 'laravel' },
+  JavaScript: { brand: 'javascript' }, 'Vue.js': { brand: 'vuedotjs' }, PHP: { brand: 'php' }, Laravel: { brand: 'laravel' },
   Go: { brand: 'go' }, Gin: { brand: 'gin' },
   'Spring Boot': { brand: 'springboot' }, MySQL: { brand: 'mysql' }, PostgreSQL: { brand: 'postgresql' },
   'Oracle DB': { brand: 'oracle' }, Git: { brand: 'git' }, Postman: { brand: 'postman' },
@@ -24,5 +24,5 @@ export const iconFor = name => ICONS[name] || { initial: name.charAt(0) };
 export const skillGroups = [
   { title: 'Product', skills: ['User research', 'Requirements & user flows', 'Prioritization', 'Stakeholder coordination', 'QA & testing', 'Jira', 'Miro', 'Sketch'] },
   { title: 'iOS', skills: ['Swift', 'SwiftUI', 'UIKit', 'SpriteKit', 'WidgetKit', 'TestFlight'] },
-  { title: 'Web & data', skills: ['JavaScript', 'Vue.js', 'Go', 'Gin', 'Laravel', 'Spring Boot', 'REST APIs', 'MySQL', 'PostgreSQL', 'Oracle DB', 'Git', 'Postman'] }
+  { title: 'Web & data', skills: ['JavaScript', 'Vue.js', 'Go', 'Gin', 'PHP', 'Laravel', 'Spring Boot', 'REST APIs', 'MySQL', 'PostgreSQL', 'Oracle DB', 'Git', 'Postman'] }
 ];

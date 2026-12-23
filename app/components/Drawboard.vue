@@ -11,9 +11,8 @@
         <NuxtLink class="key" :to="{ path: '/drawboard', query: { mode: 'draw' } }">Drawing board</NuxtLink>
       </div>
     </div>
-    <NuxtLink v-if="items.length" class="drawboard-line" to="/drawboard/gallery" aria-label="Latest prints on the line, open the gallery">
-      <PhotoLine :items="items" />
-    </NuxtLink>
+    <!-- Newest first; scrolling toward the end of the line loads older prints. -->
+    <PhotoLine v-if="items.length" class="drawboard-line" :items="items" aria-label="Latest drawings and booth prints" @scroll.passive="onScroll" />
     <NuxtLink v-else class="drawboard-stack" to="/drawboard/gallery" aria-label="Open the gallery">
       <span class="drawboard-blank">Your doodle<br />could be here</span>
     </NuxtLink>
@@ -21,24 +20,35 @@
 </template>
 
 <script>
-import { drawboardReady, listBoothPrints, listDrawings } from '../data/drawboard';
+import { createLineFeed, drawboardReady } from '../data/drawboard';
 import PhotoLine from './booth/PhotoLine.vue';
 
-const LATEST = 4;
+const FIRST = 8;
+const MORE = 6;
 
 export default {
   name: 'DrawboardTeaser',
   components: { PhotoLine },
-  data: () => ({ items: [] }),
+  data: () => ({ items: [], loading: false }),
   async mounted() {
     if (!drawboardReady) return;
-    try {
-      const [drawings, prints] = await Promise.all([listDrawings(0, LATEST), listBoothPrints(0, LATEST)]);
-      this.items = [
-        ...drawings.map(item => ({ ...item, kind: 'drawing' })),
-        ...prints.map(item => ({ ...item, kind: 'booth' }))
-      ].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, LATEST);
-    } catch (error) { /* keep the blank sheet */ }
+    this.feed = createLineFeed(12);
+    await this.load(FIRST);
+  },
+  methods: {
+    async load(count) {
+      if (this.loading || this.feed.done) return;
+      this.loading = true;
+      try {
+        this.items = [...this.items, ...await this.feed.next(count)];
+      } catch (error) { /* keep what is already on the line */ } finally {
+        this.loading = false;
+      }
+    },
+    onScroll(event) {
+      const line = event.currentTarget;
+      if (line.scrollLeft + line.clientWidth > line.scrollWidth - 400) this.load(MORE);
+    }
   }
 };
 </script>

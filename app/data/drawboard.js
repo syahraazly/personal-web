@@ -111,11 +111,48 @@ export const postDrawing = drawing =>
 export const reportDrawing = id =>
   request('rpc/report_drawing', { method: 'POST', body: JSON.stringify({ drawing_id: id }) });
 
-// Booth prints Syahra approved for the site. If the table is not set up yet the
-// line still shows drawings, so a failed read counts as "none".
+// Booth prints shared to the site (public prints are approved as they are hung). If the
+// table is not set up yet the line still shows drawings, so a failed read counts as "none".
 export const listBoothPrints = (offset, limit) =>
   request(`booth_prints?select=id,created_at,name,film,ascii,doodle&order=created_at.desc&offset=${offset}&limit=${limit}`)
     .catch(() => []);
+
+// Drawings and booth prints live in two tables. The feed pages through both and always hands
+// out the newest of the two heads, so the merged line stays in date order however far it is
+// scrolled. next(count) resolves with up to count items; done turns true at the end. Calls
+// run one at a time, so two quick scroll events never read the same page twice.
+export function createLineFeed(pageSize = 12) {
+  const streams = [
+    { kind: 'drawing', fetch: listDrawings, buffer: [], offset: 0, done: false },
+    { kind: 'booth', fetch: listBoothPrints, buffer: [], offset: 0, done: false }
+  ];
+  const fill = async stream => {
+    const rows = await stream.fetch(stream.offset, pageSize);
+    stream.offset += rows.length;
+    stream.done = rows.length < pageSize;
+    stream.buffer.push(...rows.map(row => ({ ...row, kind: stream.kind })));
+  };
+  const take = async count => {
+    const items = [];
+    while (items.length < count) {
+      await Promise.all(streams.filter(stream => !stream.buffer.length && !stream.done).map(fill));
+      const ready = streams.filter(stream => stream.buffer.length);
+      if (!ready.length) break;
+      const newest = ready.reduce((a, b) => (b.buffer[0].created_at > a.buffer[0].created_at ? b : a));
+      items.push(newest.buffer.shift());
+    }
+    return items;
+  };
+  let queue = Promise.resolve();
+  return {
+    get done() { return streams.every(stream => stream.done && !stream.buffer.length); },
+    next(count) {
+      const run = queue.then(() => take(count));
+      queue = run.catch(() => {});
+      return run;
+    }
+  };
+}
 
 // Hanging goes through /api/hang, which validates the print and stores it server-side.
 export async function hangPrint(print) {

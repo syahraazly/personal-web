@@ -81,13 +81,13 @@
       <fieldset>
         <legend>Who sees it</legend>
         <label class="hang-choice"><input v-model="visibility" type="radio" name="hang-visibility" value="private" required /> Only Syahra</label>
-        <label class="hang-choice"><input v-model="visibility" type="radio" name="hang-visibility" value="public" /> The gallery, once Syahra approves it</label>
+        <label class="hang-choice"><input v-model="visibility" type="radio" name="hang-visibility" value="public" /> The gallery, for everyone</label>
       </fieldset>
       <p class="hang-note">Only this frame is sent, as ASCII. The photos themselves stay on your device.</p>
       <button type="submit" class="key is-primary hang-submit" :disabled="!canHang">{{ hanging ? 'Hanging…' : 'Hang it' }}</button>
     </form>
     <p v-else-if="stage === 'strip' && hung" class="booth-hung">
-      {{ visibility === 'public' ? 'Sent. It goes on the line in the gallery once Syahra has seen it.' : 'Sent. Only Syahra will see it.' }}
+      {{ visibility === 'public' ? 'Sent. It’s on the line in the gallery now.' : 'Sent. Only Syahra will see it.' }}
       <NuxtLink to="/drawboard/gallery">Open the gallery</NuxtLink>
     </p>
   </section>
