@@ -50,8 +50,8 @@ const merge = (drawings, prints) => [
 export default {
   name: 'DrawboardGallery',
   components: { PageHeader, PhotoLine },
-  // The first page is fetched on the server, so the line is in the HTML (cached for 60s by
-  // the route rule); "Load more" and reporting happen in the browser.
+  // The first page is fetched on the server for every request, so the line is in the HTML
+  // and always current; "Load more" and reporting happen in the browser.
   async setup() {
     useSeoMeta({
       title: 'Drawboard gallery | Syahra Zulya',

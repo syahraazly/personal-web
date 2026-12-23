@@ -1,5 +1,5 @@
 // Hybrid rendering: the portfolio pages are rendered on the server and prerendered at
-// build time; the gallery is rendered per request with a short cache; the drawboard and
+// build time; the gallery is rendered on every request, uncached; the drawboard and
 // photo booth (camera, canvas) render only in the browser.
 const SITE_URL = 'https://syahraazly.vercel.app';
 const DESCRIPTION = 'Syahra Zulya’s Product & Project Management portfolio. Explore user research, prioritization, planning, and technical delivery, backed by software engineering experience.';
@@ -41,10 +41,11 @@ export default defineNuxtConfig({
     '/': { prerender: true },
     '/projects/**': { prerender: true },
     '/drawboard': { ssr: false },
-    '/drawboard/gallery': { swr: 60 },
+    // No cache: a cached copy kept serving the old line after someone posted a drawing.
+    '/drawboard/gallery': { ssr: true },
     '/about': { redirect: '/#experience' }
   },
-  // The gallery stays fresh (rendered per request, cached 60s) and the drawboard is client-only,
+  // The gallery is rendered on every request and the drawboard is client-only,
   // so the link crawler must not freeze either of them at build time.
   nitro: { prerender: { crawlLinks: true, routes: ['/', '/sitemap.xml'], ignore: ['/drawboard'] } },
   // Keep the existing Vercel variable names for the browser-side Supabase client.
