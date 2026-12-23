@@ -70,7 +70,13 @@ export default {
   },
   methods: {
     layout() {
-      this.cardWidth = this.$refs.prints[0]?.offsetWidth || 220;
+      const first = this.$refs.prints[0];
+      this.cardWidth = first?.offsetWidth || 220;
+      this.cardHeight = first?.offsetHeight || this.cardWidth * 1.25;
+      this.arcWidth = this.$refs.arc.clientWidth;
+      this.arcHeight = this.$refs.arc.clientHeight;
+      // The print centre sits at this fraction of the arc's height (matches .volunteer-print top).
+      this.centreY = parseFloat(getComputedStyle(first || this.$refs.arc).top) || this.arcHeight * .42;
       this.render();
     },
     render() {
@@ -86,8 +92,17 @@ export default {
         const scale = 1 - Math.min(distance, 3) * .06;
         print.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0) rotate(${offset * FAN_ANGLE}deg) scale(${scale})`;
         print.style.zIndex = String(100 - Math.round(distance * 10));
-        print.style.opacity = String(Math.max(0, Math.min(1, 3.2 - distance)));
-        print.style.visibility = distance > 3.2 ? 'hidden' : '';
+        // A print fades out as its rotated outline reaches the side or bottom edge, so the arc
+        // never shows a print sliced in half; it is fully gone by the time it would be cut.
+        // The print in front is sized to fit and never fades.
+        const cos = Math.abs(Math.cos(angle)), sin = Math.abs(Math.sin(angle));
+        const halfW = (this.cardWidth * cos + this.cardHeight * sin) / 2 * scale;
+        const halfH = (this.cardHeight * cos + this.cardWidth * sin) / 2 * scale;
+        const room = Math.min(this.arcWidth / 2 - (Math.abs(x) + halfW), this.arcHeight - (this.centreY + y + halfH));
+        const fit = distance < .5 ? 1 : Math.max(0, Math.min(1, room / (this.cardWidth * .25)));
+        const opacity = Math.min(fit, Math.max(0, Math.min(1, 3.2 - distance)));
+        print.style.opacity = String(opacity);
+        print.style.visibility = opacity === 0 ? 'hidden' : '';
         print.style.setProperty('--focus', String(Math.max(0, 1 - distance)));
       });
     },
