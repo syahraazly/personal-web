@@ -46,10 +46,12 @@
       const source = document.createElement('canvas');
       const painter = source.getContext('2d', { willReadFrequently: true });
       const play = document.getElementById('play');
+      // Fill characters from sparse to dense, and stroke characters for outlines by direction.
       const ramp = ' .:-=+*#%@';
-      const fontSize = 7;
-      const font = '7px "Courier New", monospace';
-      const cellWidth = 5;
+      const strokes = { flat: '-', steep: '|', rising: '/', falling: '\\' };
+      const fontSize = 9;
+      const font = '9px "SFMono-Regular", Menlo, Consolas, "Courier New", monospace';
+      const cellWidth = 5.6;
       // Back-to-front flower beds. Each entry places a bloom, sets its size and tilts its face.
       const compactLayout = [[.06,.15,.52,-.7,.68],[.91,.18,.56,.5,.66],[.07,.73,.48,-.2,.72],[.93,.73,.59,.22,.86],[.5,.96,.47,-.5,.76]];
       const wideLayout = [[.06,.21,.67,-.6,.7],[.94,.22,.67,.6,.7],[.12,.72,.72,-.6,.75],[.88,.72,.72,.3,.84],[.34,.91,.48,.4,.7],[.67,.92,.48,-.5,.72]];
@@ -184,6 +186,7 @@
         ink.font = dark ? font : `bold ${font}`;
         ink.textBaseline = 'top';
         const { data } = painter.getImageData(0, 0, columns, rows);
+        const alphaAt = (x, y) => (x < 0 || y < 0 || x >= columns || y >= rows ? 0 : data[(y * columns + x) * 4 + 3] / 255);
         let count = 0;
         for (let y = 0; y < rows; y++) {
           for (let x = 0; x < columns; x++) {
@@ -192,20 +195,33 @@
             if (alpha < .15) continue;
             const r = data[i], g = data[i + 1], b = data[i + 2];
             const lum = (.2126 * r + .7152 * g + .0722 * b) / 255;
-            const density = dark ? .24 + lum * .7 : .42 + (1 - lum) * .5;
-            const char = ramp[Math.max(1, Math.round(clamp(density) * (ramp.length - 1)))];
             const leafPixel = g > r;
+            const left = alphaAt(x - 1, y), right = alphaAt(x + 1, y), up = alphaAt(x, y - 1), down = alphaAt(x, y + 1);
+            const outline = Math.min(left, right, up, down) < .15;
+            let char;
+            if (outline) {
+              // Silhouette cells draw the contour: the line runs at right angles to the alpha gradient.
+              const gx = (right - left) / cellWidth, gy = (down - up) / fontSize;
+              const angle = ((Math.atan2(gy, gx) * 180 / Math.PI + 90) % 180 + 180) % 180;
+              char = !gx && !gy ? '.'
+                : angle < 22.5 || angle >= 157.5 ? strokes.flat
+                : angle < 67.5 ? strokes.falling
+                : angle < 112.5 ? strokes.steep
+                : strokes.rising;
+            } else {
+              // Interior cells shade with the ramp; extra contrast lets the gradient and veins read.
+              const tone = dark ? lum : 1 - lum;
+              const density = clamp((tone - .18) * 1.15 + (dark ? .02 : .18));
+              char = ramp[Math.max(1, Math.round(density * (ramp.length - 1)))];
+            }
             const factor = dark ? 1 : .65;
-            const lift = dark ? (leafPixel ? 36 : 20) : 0;
+            const lift = dark ? (leafPixel ? 36 : 20) + (outline ? 34 : 0) : 0;
+            const shade = !dark && outline ? .8 : 1;
             const color = !dark && !leafPixel
-              ? `${Math.round(r * .82)},${Math.round(g * .38)},${Math.round(b * .64)}`
+              ? `${Math.round(r * .82 * shade)},${Math.round(g * .38 * shade)},${Math.round(b * .64 * shade)}`
               : `${Math.min(255, r * factor + lift)},${Math.min(255, g * factor + lift)},${Math.min(255, b * factor + lift)}`;
-            ink.fillStyle = `rgba(${color},${(dark ? .46 : .23) * alpha})`;
-            ink.beginPath();
-            ink.arc(x * cellWidth + 2, y * fontSize + 3, 1.8, 0, Math.PI * 2);
-            ink.fill();
             ink.fillStyle = `rgba(${color},${(dark ? .98 : .96) * alpha})`;
-            ink.fillText(char, x * cellWidth + 1, y * fontSize + .5);
+            ink.fillText(char, x * cellWidth + .4, y * fontSize);
             count++;
           }
         }
@@ -233,6 +249,10 @@
         clouds.height = height;
         const sky = clouds.getContext('2d');
         sky.fillStyle = dark ? '#dbaaca' : '#fffcf3';
+        // Clouds are typed too: sparse dots at the edges, denser marks in the middle.
+        const cloudRamp = '.·:~*';
+        sky.font = '8px "SFMono-Regular", Menlo, Consolas, monospace';
+        sky.textBaseline = 'middle';
         const banks = [[.13,.19,.22,.095],[.27,.15,.105,.064],[.93,.075,.19,.09],[.84,.12,.12,.065],[.48,.42,.09,.034]];
         for (const [cx, cy, rx, ry] of banks) {
           const w = rx * width, h = ry * height;
@@ -242,10 +262,8 @@
               const profile = .72 + .14 * Math.sin(u * 8) + .13 * Math.cos(u * 13 + v);
               const density = profile - u * u - v * v;
               if (density <= 0) continue;
-              sky.globalAlpha = (dark ? .26 : .78) * Math.min(1, density * 3);
-              sky.beginPath();
-              sky.arc(cx * width + x + 32, cy * height + y, .6 + density * 1.8, 0, Math.PI * 2);
-              sky.fill();
+              sky.globalAlpha = (dark ? .34 : .85) * Math.min(1, density * 3);
+              sky.fillText(cloudRamp[Math.min(cloudRamp.length - 1, Math.floor(density * 2.4 * cloudRamp.length))], cx * width + x + 32, cy * height + y);
             }
           }
         }

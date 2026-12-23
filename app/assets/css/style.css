@@ -251,7 +251,8 @@ main { min-height: 100svh; }
 /* Every home section opens the same way: the ASCII mark, then a large monospace title. */
 .section > .section-heading > h2, .contact > h2 { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-weight: 700; font-size: clamp(2.2rem, 4vw, 3.25rem); line-height: 1.2; letter-spacing: -.04em; }
 .projects > .section-heading, .experience > .section-heading { position: relative; }
-.section > .section-heading::before, .contact > h2::before { content: '✳  ·  ✳'; display: block; color: var(--primary); font-size: .9rem; letter-spacing: .3em; margin-bottom: 12px; }
+/* An ASCII flourish, hidden from screen readers (the text after the slash is its alt text). */
+.section > .section-heading::before, .contact > h2::before { content: '.:*~*:.'; content: '.:*~*:.' / ''; display: block; color: var(--primary); font-size: .9rem; font-weight: 700; letter-spacing: .32em; margin-bottom: 12px; }
 
 .experience-section { background: radial-gradient(ellipse at 100% 0%, var(--background), transparent 42%), var(--surface-soft); }
 

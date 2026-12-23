@@ -4,9 +4,19 @@ import { paintStroke } from './drawboard';
 
 const MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace";
 
-// Brightness ramp from empty to dense. Stored ASCII always uses this order (bright
-// pixel → dense glyph); light films flip it when drawing so faces stay readable.
-const RAMP = ' .,:;i+xtfLCG08@';
+// The 16 characters a stored frame may use (the server and database check this set),
+// with each glyph's measured ink coverage in the bold monospace font, normalised to 0–1.
+// Tones are matched to coverage rather than list position, because the list is not evenly
+// spaced: "i" is inkier than "+", and "8" lighter than "0". Stored frames are bright-dense
+// (a bright pixel gets an inky glyph); light films invert by coverage when drawing.
+const GLYPHS = [[' ', 0], ['.', .115], [',', .176], [':', .23], [';', .298], ['+', .435], ['L', .559], ['i', .58],
+  ['t', .595], ['x', .599], ['f', .604], ['C', .658], ['G', .843], ['8', .883], ['0', .946], ['@', 1]];
+const LEVELS = 64;
+const nearestGlyph = level => GLYPHS.reduce((best, glyph) => (Math.abs(glyph[1] - level) < Math.abs(best[1] - level) ? glyph : best))[0];
+const TONE = Array.from({ length: LEVELS }, (_, i) => nearestGlyph(i / (LEVELS - 1)));
+const COVERAGE = Object.fromEntries(GLYPHS);
+const INVERSE = Object.fromEntries(GLYPHS.map(([char, cover]) => [char, nearestGlyph(1 - cover)]));
+const glyphFor = level => TONE[Math.round(Math.min(1, Math.max(0, level)) * (LEVELS - 1))];
 
 export const ASCII = { cols: 72, rows: 32 };
 
@@ -41,48 +51,85 @@ export const COUNTDOWN_DIGITS = {
   1: ['  @@   ', '@@@@   ', '  @@   ', '  @@   ', '@@@@@@ ']
 };
 
+// Each glyph cell is sampled from a 3×3 block of pixels, which averages out sensor noise.
+const SUPERSAMPLE = 3;
+
 // Created on first use: this module is also imported by server-rendered pages.
 let samplerCtx = null;
 function sampler() {
   if (!samplerCtx) {
     const canvas = document.createElement('canvas');
-    canvas.width = ASCII.cols;
-    canvas.height = ASCII.rows;
+    canvas.width = ASCII.cols * SUPERSAMPLE;
+    canvas.height = ASCII.rows * SUPERSAMPLE;
     samplerCtx = canvas.getContext('2d', { willReadFrequently: true });
   }
   return samplerCtx;
 }
 
-// Centre-crop the source to the frame's 4:3 shape, sample one pixel per glyph cell,
-// stretch the levels so dim webcams still read, and map brightness to the ramp.
+// Centre-crop the source to the frame's 4:3 shape, then for each glyph cell:
+// 1. average a 3×3 block of pixels into one luminance value;
+// 2. lift the contrast with a blend of a 1–99% level stretch and histogram equalisation,
+//    so dim or backlit webcam faces still separate from the background;
+// 3. sharpen with an unsharp mask so eyes, hair and outlines stay crisp at 72×32;
+// 4. pick the glyph whose ink coverage matches the tone.
 export function toAscii(source, sourceWidth, sourceHeight, mirror = false) {
-  const samplerCtx = sampler();
+  const ctx = sampler();
+  const { cols, rows } = ASCII;
+  const pw = cols * SUPERSAMPLE, ph = rows * SUPERSAMPLE;
   const aspect = STRIP.frameWidth / STRIP.frameHeight;
   let sw = sourceWidth;
   let sh = sourceWidth / aspect;
   if (sh > sourceHeight) { sh = sourceHeight; sw = sourceHeight * aspect; }
   const sx = (sourceWidth - sw) / 2;
   const sy = (sourceHeight - sh) / 2;
-  samplerCtx.save();
-  samplerCtx.clearRect(0, 0, ASCII.cols, ASCII.rows);
-  if (mirror) { samplerCtx.translate(ASCII.cols, 0); samplerCtx.scale(-1, 1); }
-  samplerCtx.drawImage(source, sx, sy, sw, sh, 0, 0, ASCII.cols, ASCII.rows);
-  samplerCtx.restore();
-  const { data } = samplerCtx.getImageData(0, 0, ASCII.cols, ASCII.rows);
-  const light = new Float32Array(ASCII.cols * ASCII.rows);
-  for (let i = 0; i < light.length; i++) {
-    light[i] = (data[i * 4] * .299 + data[i * 4 + 1] * .587 + data[i * 4 + 2] * .114) / 255;
+  ctx.save();
+  ctx.clearRect(0, 0, pw, ph);
+  if (mirror) { ctx.translate(pw, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(source, sx, sy, sw, sh, 0, 0, pw, ph);
+  ctx.restore();
+  const { data } = ctx.getImageData(0, 0, pw, ph);
+
+  const cells = cols * rows;
+  const light = new Float32Array(cells);
+  for (let py = 0; py < ph; py++) {
+    const row = (py / SUPERSAMPLE) | 0;
+    for (let px = 0; px < pw; px++) {
+      const i = (py * pw + px) * 4;
+      light[row * cols + ((px / SUPERSAMPLE) | 0)] += data[i] * .2126 + data[i + 1] * .7152 + data[i + 2] * .0722;
+    }
   }
-  const sorted = Array.from(light).sort((a, b) => a - b);
-  const low = sorted[Math.floor(sorted.length * .02)];
-  const high = sorted[Math.floor(sorted.length * .98)];
-  const span = Math.max(.08, high - low);
+  const perCell = 255 * SUPERSAMPLE * SUPERSAMPLE;
+  for (let i = 0; i < cells; i++) light[i] /= perCell;
+
+  const sorted = Float32Array.from(light).sort();
+  const low = sorted[Math.floor(cells * .01)];
+  const high = sorted[Math.floor(cells * .99)];
+  const span = Math.max(.06, high - low);
+  const tone = new Float32Array(cells);
+  for (let i = 0; i < cells; i++) {
+    const stretched = Math.min(1, Math.max(0, (light[i] - low) / span));
+    // Equalised rank: the share of cells darker than this one.
+    let lo = 0, hi = cells;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (sorted[mid] < light[i]) lo = mid + 1; else hi = mid; }
+    tone[i] = .55 * stretched + .45 * (lo / cells);
+  }
+
   const lines = [];
-  for (let row = 0; row < ASCII.rows; row++) {
+  for (let row = 0; row < rows; row++) {
     let line = '';
-    for (let col = 0; col < ASCII.cols; col++) {
-      const level = Math.min(1, Math.max(0, (light[row * ASCII.cols + col] - low) / span));
-      line += RAMP[Math.round(Math.pow(level, .85) * (RAMP.length - 1))];
+    for (let col = 0; col < cols; col++) {
+      let sum = 0, count = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const r = row + dy, c = col + dx;
+          if (r < 0 || c < 0 || r >= rows || c >= cols) continue;
+          sum += tone[r * cols + c];
+          count++;
+        }
+      }
+      const value = tone[row * cols + col];
+      const sharp = value + .85 * (value - sum / count);
+      line += glyphFor(Math.pow(Math.min(1, Math.max(0, sharp)), .92));
     }
     lines.push(line);
   }
@@ -91,10 +138,7 @@ export function toAscii(source, sourceWidth, sourceHeight, mirror = false) {
 
 function invert(text) {
   let out = '';
-  for (const char of text) {
-    const index = RAMP.indexOf(char);
-    out += index < 0 ? char : RAMP[RAMP.length - 1 - index];
-  }
+  for (const char of text) out += INVERSE[char] ?? char;
   return out;
 }
 
@@ -133,8 +177,23 @@ export function paintFrame(ctx, rect, text, film) {
   const fontSize = Math.min(cellH * 1.05, cellW / measureGlyph(ctx));
   ctx.font = `700 ${fontSize}px ${MONO}`;
   ctx.textBaseline = 'middle';
+  // Two passes: faint glyphs (the sparse end of the ramp) slightly dimmer than the inky
+  // ones, which gives the frame depth without drawing every character on its own.
   const lines = (film.light ? invert(text) : text).split('\n');
-  lines.forEach((line, row) => ctx.fillText(line, rect.x, rect.y + (row + .5) * cellH));
+  const faint = char => char !== ' ' && COVERAGE[char] !== undefined && COVERAGE[char] < .32;
+  lines.forEach((line, row) => {
+    const y = rect.y + (row + .5) * cellH;
+    let dim = '', strong = '';
+    for (const char of line) {
+      const isFaint = faint(char);
+      dim += isFaint ? char : ' ';
+      strong += isFaint ? ' ' : char;
+    }
+    ctx.globalAlpha = .62;
+    ctx.fillText(dim, rect.x, y);
+    ctx.globalAlpha = 1;
+    ctx.fillText(strong, rect.x, y);
+  });
   ctx.restore();
 }
 
