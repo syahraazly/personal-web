@@ -119,6 +119,7 @@ export default {
         {
           company: 'PT Artcak Teknologi Indonesia',
           mark: 'AT',
+          logo: { src: '/logos/artcak-teknologi-indonesia.png' },
           role: 'Full Stack Developer / Quality Assurance Intern',
           period: 'Jun 2022 - Nov 2022',
           points: [
