@@ -1,7 +1,7 @@
 <template>
   <div class="site-shell" :style="{ '--garden-opacity': gardenOpacity }">
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <LilyGarden ref="garden" :is-dark="isDark" :active="gardenVisible" :depth="gardenDepth" :quiet="writing" :interactive="activeSection === 'home' || activeSection === 'contact'" :paused="reducedMotion" />
+    <LilyGarden ref="garden" :is-dark="isDark" :active="true" :depth="gardenDepth" :quiet="writing" :interactive="activeSection === 'home' || activeSection === 'contact'" :paused="reducedMotion" />
     <Navbar :is-dark="isDark" :scrolled="scrolled" :active-section="activeSection" @toggle-theme="toggleTheme" />
     <main id="main-content" ref="main" tabindex="-1">
       <div class="garden-opening">
@@ -42,7 +42,7 @@ export default {
   // mounted(). The theme itself is already on <html> from the head script in nuxt.config.
   data() {
     return { isDark: true, activeSection: 'home', scrolled: false, gardenOpacity: 1,
-      writing: false, gardenVisible: true, gardenDepth: 0, reducedMotion: false, frame: null };
+      writing: false, gardenDepth: 0, reducedMotion: false, frame: null };
   },
   mounted() {
     this.isDark = isDarkTheme();
@@ -87,14 +87,12 @@ export default {
       const visible = this.sections.filter((_, index) => bounds[index].top <= viewport * .38);
       this.activeSection = visible.length ? visible[visible.length - 1].id : 'home';
       const home = bounds[0];
-      const contact = bounds[bounds.length - 1];
-      // The garden stays behind every section but dims past the hero, and only animates
-      // while the hero or the contact section is on screen.
+      // The garden stays behind every section, dimmed past the hero, and keeps animating
+      // (butterflies included) while the visitor reads; it only stops when the tab is hidden.
       const heroProgress = Math.min(1, Math.max(0, -home.top / Math.min(home.height, viewport)));
       // The camera only dips slightly, so the meadow stays at the bottom of the screen
       // instead of rising behind the text as a band of colour.
       this.gardenOpacity = Number((1 - .7 * heroProgress).toFixed(3));
-      this.gardenVisible = home.bottom > 0 || contact.top < viewport;
       this.gardenDepth = this.reducedMotion ? 0 : heroProgress * .18;
       this.scrolled = window.scrollY > 24;
     },
