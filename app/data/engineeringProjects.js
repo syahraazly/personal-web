@@ -5,7 +5,7 @@ export const engineeringProjects = [
     context: 'CIMB Niaga · Banking operations',
     role: 'Frontend Developer · Backend support',
     summary: 'An internal control center and approval portal for operational requests and customer-facing features in Octomobile mobile banking.',
-    contribution: 'Enhanced credit-card promotion management, configured card offerings, and built reporting and history views that trace requests through their workflows.',
+    contribution: 'Enhanced credit-card promotion management, configured card offerings, and built reporting and history views that trace requests through their workflows. I worked through requirements with QA and business analysts.',
     stack: ['Vue.js', 'Quasar', 'Spring Boot', 'Oracle DB'],
     access: 'Internal project',
     images: [{ src: '/octomobile-promotion.png', alt: 'Octomobile Portal promotion management screen', width: 1325, height: 631 }]
@@ -16,7 +16,7 @@ export const engineeringProjects = [
     context: 'Telkomsigma · Logistics analytics',
     role: 'Fullstack Developer',
     summary: 'Analysis System and Material Report, a web application for monitoring material stock and distribution across Telkom project operations.',
-    contribution: 'Created management menus and worked across the product stack to support logistics monitoring, analysis, and operational reporting.',
+    contribution: 'Created management menus and worked across the product stack to support logistics monitoring, analysis, and operational reporting. I worked through requirements with QA and business analysts.',
     stack: ['Vue.js', 'Laravel', 'REST API'],
     access: 'Internal project',
     images: [{ src: '/salma-home.png', alt: 'SALMA material monitoring home screen', width: 1325, height: 631 }]
@@ -27,7 +27,7 @@ export const engineeringProjects = [
     context: 'Telkomsigma · Enterprise platform',
     role: 'Fullstack Developer',
     summary: 'An internal platform supporting planning and order workflows, with dashboards, operational modules, and process improvements.',
-    contribution: 'Built dashboards and modules, reshaped order flows, mapped household data, integrated external APIs, and resolved production issues.',
+    contribution: 'Built dashboards and modules, reshaped order flows, mapped household data, integrated external APIs, and resolved production issues. I worked through requirements with QA and business analysts.',
     stack: ['Laravel', 'MySQL', 'PostgreSQL', 'REST API'],
     access: 'Internal project',
     images: [

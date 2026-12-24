@@ -5,7 +5,7 @@ const APPLE = { brand: 'apple', mono: true };
 const ICONS = {
   Swift: { brand: 'swift' }, SwiftUI: { brand: 'swift' },
   UIKit: APPLE, SpriteKit: APPLE, WidgetKit: APPLE, TestFlight: APPLE, EventKit: APPLE,
-  'Siri UI': APPLE, UserNotifications: APPLE, 'Foundation Models': APPLE,
+  'Siri UI': APPLE, UserNotifications: APPLE, 'Foundation Models': APPLE, HealthKit: APPLE,
   Jira: { brand: 'jira' }, Miro: { brand: 'miro', mono: true }, Sketch: { brand: 'sketch' },
   Affinity: { brand: 'affinity', mono: true },
   JavaScript: { brand: 'javascript' }, 'Vue.js': { brand: 'vuedotjs' }, Quasar: { brand: 'quasar', mono: true }, PHP: { brand: 'php' }, Laravel: { brand: 'laravel' },
