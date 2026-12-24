@@ -2,7 +2,7 @@
   <div class="site-shell" :style="{ '--garden-opacity': gardenOpacity }">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <LilyGarden ref="garden" :is-dark="isDark" :active="true" :depth="gardenDepth" :quiet="writing" :interactive="activeSection === 'home' || activeSection === 'contact'" :paused="reducedMotion" />
-    <Navbar :is-dark="isDark" :scrolled="scrolled" :active-section="activeSection" @toggle-theme="toggleTheme" />
+    <Navbar :is-dark="isDark" :active-section="activeSection" @toggle-theme="toggleTheme" />
     <main id="main-content" ref="main" tabindex="-1">
       <div class="garden-opening">
         <Home />
@@ -41,7 +41,7 @@ export default {
   // Rendered on the server: anything that needs window, localStorage or layout waits for
   // mounted(). The theme itself is already on <html> from the head script in nuxt.config.
   data() {
-    return { isDark: true, activeSection: 'home', scrolled: false, gardenOpacity: 1,
+    return { isDark: true, activeSection: 'home', gardenOpacity: 1,
       writing: false, gardenDepth: 0, reducedMotion: false, frame: null };
   },
   mounted() {
@@ -94,7 +94,6 @@ export default {
       // instead of rising behind the text as a band of colour.
       this.gardenOpacity = Number((1 - .7 * heroProgress).toFixed(3));
       this.gardenDepth = this.reducedMotion ? 0 : heroProgress * .18;
-      this.scrolled = window.scrollY > 24;
     },
     updateMotion(event) { this.reducedMotion = event.matches; this.queueScroll(); },
     toggleTheme() {
