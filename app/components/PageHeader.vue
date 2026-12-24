@@ -1,7 +1,7 @@
 <template>
   <div class="page-top">
     <div class="page-banner" aria-hidden="true" style="--banner: url(/lily-ascii-terang-1280.jpg)"></div>
-    <TopBar :is-dark="isDark" :links="links" links-label="Page links" keep-links-on-phone @toggle-theme="toggleTheme" />
+    <TopBar :is-dark="isDark" :links="links" links-label="Page links" @toggle-theme="toggleTheme" />
   </div>
 </template>
 
