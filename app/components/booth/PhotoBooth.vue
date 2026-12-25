@@ -24,6 +24,11 @@
           <button ref="shootButton" type="button" class="key is-primary" @click="shoot">Start countdown</button>
           <button type="button" class="key" @click="reset">Cancel</button>
         </template>
+        <!-- Fills in step with the strip feeding out of the slot, like a receipt printer's progress. -->
+        <div v-else-if="stage === 'developing' && !reduced" class="booth-printing" aria-hidden="true">
+          <span class="booth-printing-label">Printing your strip</span>
+          <span class="booth-printing-fill"><span class="booth-printing-label">Printing your strip</span></span>
+        </div>
         <div v-else-if="stage === 'strip'" class="booth-tools">
           <div class="booth-row" role="radiogroup" aria-label="Film">
             <span class="booth-label" aria-hidden="true">film</span>
@@ -99,6 +104,8 @@ import { hangPrint, paintStroke } from '../../data/drawboard';
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const PREVIEW_INTERVAL = 80;
+// The strip feeds out in four pushes with short pauses; keep in step with the feed keyframes.
+const FEED = 2400;
 
 export default {
   name: 'PhotoBooth',
@@ -122,7 +129,7 @@ export default {
         start: 'Four frames per strip. Photos never leave your device.',
         camera: 'Find your angle, then start the countdown.',
         shooting: `Frame ${this.shot + 1} of 4`,
-        developing: 'Developing your strip.',
+        developing: 'Your strip is coming out of the slot.',
         strip: 'Doodle right on the strip, then save it or hang a frame.'
       }[this.stage];
     },
@@ -299,6 +306,7 @@ export default {
 
     async develop(run) {
       this.stage = 'developing';
+      this.announcement = 'Printing your strip.';
       this.paintWindow();
       this.strokes = [];
       this.strokeCount = 0;
@@ -308,7 +316,7 @@ export default {
       if (!this.reduced) await wait(700);
       if (run !== this.runId) return;
       this.stripOut = true;
-      if (!this.reduced) await wait(1500);
+      if (!this.reduced) await wait(FEED);
       if (run !== this.runId) return;
       this.stage = 'strip';
       this.announcement = 'Your strip is ready. Pick a film, doodle, save it, or hang one photo.';
@@ -484,11 +492,27 @@ export default {
 .booth-curtain-right { right: 0; transform-origin: right center; }
 .booth-tray.open .booth-curtain { transform: scaleX(.1); }
 .booth-out { margin-top: 10px; color: var(--muted); font-size: .8125rem; text-align: center; }
-.booth-strip-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 1500ms cubic-bezier(.3, .7, .2, 1); }
-.booth-tray.out .booth-strip-wrap { grid-template-rows: 1fr; }
+.booth-strip-wrap { display: grid; grid-template-rows: 0fr; }
+.booth-tray.out .booth-strip-wrap { grid-template-rows: 1fr; animation: feed-rows 2400ms cubic-bezier(.3, .7, .2, 1) both; }
 .booth-strip-inner { min-height: 0; overflow: hidden; padding-inline: 9%; }
-.booth-strip { display: block; width: 100%; height: auto; transform: translateY(-40%); transition: transform 1500ms cubic-bezier(.3, .7, .2, 1); box-shadow: 0 10px 24px rgb(38 20 31 / .28); touch-action: pan-y; }
-.booth-tray.out .booth-strip { transform: none; }
+.booth-strip { display: block; width: 100%; height: auto; translate: 0 -40%; transform-origin: 50% 0; box-shadow: 0 10px 24px rgb(38 20 31 / .28); touch-action: pan-y; }
+/* Once it is all out, the strip swings a little from the slot, like paper hanging off a printer. */
+.booth-tray.out .booth-strip { translate: none; animation: feed-slide 2400ms cubic-bezier(.3, .7, .2, 1) both, sway 900ms ease-out 2400ms; }
+/* A thermal printer pushes paper in bursts, so the feed moves in four steps with a pause between. */
+@keyframes feed-rows { 0% { grid-template-rows: 0fr; } 18%, 30% { grid-template-rows: .22fr; } 48%, 60% { grid-template-rows: .5fr; } 78%, 88% { grid-template-rows: .8fr; } 100% { grid-template-rows: 1fr; } }
+@keyframes feed-slide { 0% { translate: 0 -40%; } 18%, 30% { translate: 0 -31%; } 48%, 60% { translate: 0 -20%; } 78%, 88% { translate: 0 -8%; } 100% { translate: none; } }
+@keyframes sway { 0% { rotate: 0deg; } 30% { rotate: 1.6deg; } 60% { rotate: -.9deg; } 85% { rotate: .3deg; } 100% { rotate: 0deg; } }
+
+/* Printing progress: a cream pill that fills with the booth's pink, dithered at the leading edge. The label is
+   drawn twice, ink on cream and cream on pink, so it stays readable where the fill crosses it. */
+.booth-printing { position: relative; container-type: inline-size; width: min(100%, 240px); height: 36px; overflow: hidden; border-radius: 18px; background: var(--cream); }
+.booth-printing-label { position: absolute; inset: 0; display: grid; place-items: center; width: 100cqw; color: var(--ink); font-size: .8125rem; font-weight: 700; white-space: nowrap; }
+.booth-printing-fill { position: absolute; inset: 0 auto 0 0; width: 0; overflow: hidden;
+  background: linear-gradient(#a3386a, #a3386a) left / calc(100% - 22px) 100% no-repeat, radial-gradient(circle, #a3386a 1.1px, transparent 1.5px) 0 0 / 4px 4px;
+  animation: printing 3100ms linear forwards; }
+.booth-printing-fill .booth-printing-label { color: var(--cream); }
+/* The curtain opens first (700ms), then the fill keeps pace with the four feed steps. */
+@keyframes printing { 0% { width: 0; } 22.6% { width: 6%; } 36.5%, 45.8% { width: 28%; } 59.7%, 69% { width: 56%; } 83%, 90.7% { width: 84%; } 100% { width: 100%; } }
 .booth-strip.drawing { touch-action: none; cursor: crosshair; }
 
 /* Marquee bulbs only chase while the booth is busy, then settle. */
@@ -521,7 +545,8 @@ export default {
 .booth-hung { grid-column: 1; padding: 16px 20px; border-radius: 2px; color: var(--ink); background: var(--cream); font-size: .875rem; }
 .booth-hung a { color: #a3386a; text-decoration: underline; text-underline-offset: 4px; }
 
-.booth.is-still .booth-curtain, .booth.is-still .booth-strip-wrap, .booth.is-still .booth-strip, .booth.is-still .booth-flash { transition: none; }
+.booth.is-still .booth-curtain, .booth.is-still .booth-flash { transition: none; }
+.booth.is-still .booth-strip-wrap, .booth.is-still .booth-strip { animation: none; }
 
 @media (max-width: 760px) {
   .booth { grid-template-columns: minmax(0, 1fr); gap: 20px; }
