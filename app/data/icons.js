@@ -1,6 +1,6 @@
 // Material Design Icons used on the site, imported one by one so only these ship.
 import {
-  mdiAccountGroupOutline, mdiAccountSearchOutline, mdiApi, mdiArrowTopRight, mdiBriefcaseVariantOutline, mdiBugCheckOutline, mdiCameraOutline, mdiChartGantt, mdiChartTimelineVariant, mdiChevronDown, mdiCodeTags, mdiDatabase, mdiDeleteOutline, mdiDownload, mdiDraw, mdiEmailOutline, mdiEraser, mdiFileDocumentOutline, mdiFolder, mdiFormatColorHighlight, mdiFormatListChecks, mdiFullscreen, mdiFullscreenExit, mdiGithub, mdiInstagram, mdiLinkedin, mdiMarker, mdiPen, mdiRedo, mdiUndo, mdiWeatherNight, mdiWeatherSunny
+  mdiAccountGroupOutline, mdiAccountSearchOutline, mdiApi, mdiArrowTopRight, mdiBriefcaseVariantOutline, mdiBugCheckOutline, mdiCameraOutline, mdiCertificateOutline, mdiChartGantt, mdiChartTimelineVariant, mdiChevronDown, mdiCodeTags, mdiDatabase, mdiDeleteOutline, mdiDownload, mdiDraw, mdiEmailOutline, mdiEraser, mdiFileDocumentOutline, mdiFolder, mdiFormatColorHighlight, mdiFormatListChecks, mdiFullscreen, mdiFullscreenExit, mdiGithub, mdiInstagram, mdiLinkedin, mdiMarker, mdiPen, mdiRedo, mdiUndo, mdiWeatherNight, mdiWeatherSunny
 } from '@mdi/js';
 
 export const ICONS = {
@@ -11,6 +11,7 @@ export const ICONS = {
   'mdi-briefcase-variant-outline': mdiBriefcaseVariantOutline,
   'mdi-bug-check-outline': mdiBugCheckOutline,
   'mdi-camera-outline': mdiCameraOutline,
+  'mdi-certificate-outline': mdiCertificateOutline,
   'mdi-chart-gantt': mdiChartGantt,
   'mdi-chart-timeline-variant': mdiChartTimelineVariant,
   'mdi-chevron-down': mdiChevronDown,
