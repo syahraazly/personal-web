@@ -25,6 +25,6 @@ export const iconFor = name => ICONS[name] || { initial: name.charAt(0) };
 export const skillGroups = [
   { title: 'Product', skills: ['User research', 'Requirements & user flows', 'Prioritization', 'Stakeholder coordination', 'QA & testing', 'Jira', 'Miro', 'Sketch'] },
   { title: 'iOS', skills: ['Swift', 'SwiftUI', 'UIKit', 'SpriteKit', 'WidgetKit', 'TestFlight'] },
-  { title: 'Web & data', skills: ['JavaScript', 'Vue.js', 'Quasar', 'Go', 'Gin', 'PHP', 'Laravel', 'Spring Boot', 'REST APIs', 'MySQL', 'PostgreSQL', 'Supabase', 'Oracle DB', 'Git', 'Postman'] },
+  { title: 'Web & data', skills: ['JavaScript', 'Vue.js', 'Quasar', 'Go', 'Gin', 'PHP', 'Laravel', 'Spring Boot', 'REST APIs', 'SQL', 'MySQL', 'PostgreSQL', 'Supabase', 'Oracle DB', 'Git', 'Postman'] },
   { title: 'AI tools', skills: ['Claude', 'Codex'] }
 ];
