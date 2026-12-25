@@ -452,14 +452,18 @@ export default {
 </script>
 
 <style scoped>
-/* The booth is a physical object, so it keeps its plum body in both themes. */
+/* The booth takes the page's theme: a pale pink machine by day, plum at night. Its viewfinder stays
+   a dark screen in both, and the prints and the hang form stay paper. */
 .booth { --plum: #2a1823; --plum-deep: #1c1017; --bulb: #eda6c5; --cream: #f8f0dc; --ink: #2b2228;
+  --booth-body: #f6e3eb; --booth-edge: rgb(163 56 106 / .22); --booth-text: #3a2c33; --booth-title: #2b2228;
+  --booth-soft: rgb(58 44 51 / .74); --booth-faint: rgb(58 44 51 / .56); --booth-accent: #a3386a; --booth-chip-on: rgb(163 56 106 / .1);
+  --booth-curtain: #eab0c8; --booth-pleat: #c4618f; --booth-slot: #3a2c33; --booth-on-accent: #fff8fb;
   display: grid; grid-template-columns: minmax(0, 1fr) min(100%, 300px); align-items: start; gap: 28px 32px; margin-top: 28px; }
-.booth-machine { min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px 20px 18px; border-radius: 14px 14px 4px 4px; color: #f5e9ef; background: var(--plum); box-shadow: inset 0 0 0 1px rgb(237 166 197 / .18); }
+.booth-machine { min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px 20px 18px; border-radius: 14px 14px 4px 4px; color: var(--booth-text); background: var(--booth-body); box-shadow: inset 0 0 0 1px var(--booth-edge); }
 
-.booth-marquee { overflow: hidden; color: var(--bulb); font-size: .75rem; letter-spacing: .2em; line-height: 1; white-space: nowrap; text-align: center; opacity: .55; }
-.booth-sign { display: flex; flex-direction: column; align-items: center; color: #fff1f6; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
-.booth-sign span { margin-top: 4px; color: var(--bulb); font-size: .8rem; font-weight: 400; letter-spacing: .14em; }
+.booth-marquee { overflow: hidden; color: var(--booth-accent); font-size: .75rem; letter-spacing: .2em; line-height: 1; white-space: nowrap; text-align: center; opacity: .55; }
+.booth-sign { display: flex; flex-direction: column; align-items: center; color: var(--booth-title); font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.booth-sign span { margin-top: 4px; color: var(--booth-accent); font-size: .8rem; font-weight: 400; letter-spacing: .14em; }
 
 .booth-window { position: relative; overflow: hidden; border-radius: 3px; background: var(--plum-deep); box-shadow: 0 0 0 6px var(--plum-deep), 0 0 0 7px rgb(237 166 197 / .25); margin: 6px 7px 0; }
 .booth-preview { display: block; width: 100%; height: auto; }
@@ -467,27 +471,28 @@ export default {
 .booth-count { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #fff8fb; background: rgb(28 16 23 / .6); font: 700 clamp(1.1rem, 4.2vw, 2.4rem)/1 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
 .booth-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 260ms ease-out; }
 .booth-flash.on { opacity: 1; transition: none; }
-.booth-caption { color: rgb(245 233 239 / .78); font-size: .8125rem; text-align: center; }
+.booth-caption { color: var(--booth-soft); font-size: .8125rem; text-align: center; }
 
 .booth-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; min-height: 44px; }
 .booth-tools { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
 .booth-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; }
-.booth-label { min-width: 3.5ch; color: rgb(245 233 239 / .6); font-size: .75rem; }
-.booth-status { min-height: 0; color: var(--bulb); text-align: center; flex-basis: auto; }
+.booth-label { min-width: 3.5ch; color: var(--booth-faint); font-size: .75rem; }
+.booth-status { min-height: 0; color: var(--booth-accent); text-align: center; flex-basis: auto; }
 
-/* The shared [ key ] buttons, recoloured for the plum body. */
-.booth-machine { --key-text: #f5e9ef; --key-mark: var(--bulb); --key-fill: var(--bulb); --key-on-fill: var(--plum); }
+/* The shared [ key ] buttons, recoloured for the booth's body. */
+.booth-machine { --key-text: var(--booth-text); --key-mark: var(--booth-accent); --key-fill: var(--booth-accent); --key-on-fill: var(--booth-on-accent);
+  --key-bg: transparent; --key-bg-hover: var(--booth-chip-on); }
 
-.booth-machine :deep(.tool-chip) { min-height: 36px; color: rgb(245 233 239 / .7); border-radius: 3px; }
-.booth-machine :deep(.tool-chip[aria-checked="true"]) { color: #fff1f6; border-color: var(--bulb); background: rgb(237 166 197 / .14); }
-.booth-machine :deep(.swatch) { width: 22px; height: 22px; border-radius: 3px; border-color: rgb(245 233 239 / .4); }
-.booth-machine :deep(.swatch[aria-checked="true"]) { outline-color: var(--bulb); }
+.booth-machine :deep(.tool-chip) { min-height: 36px; color: var(--booth-soft); border-radius: 3px; }
+.booth-machine :deep(.tool-chip[aria-checked="true"]) { color: var(--booth-title); border-color: var(--booth-accent); background: var(--booth-chip-on); }
+.booth-machine :deep(.swatch) { width: 22px; height: 22px; border-radius: 3px; border-color: var(--booth-faint); }
+.booth-machine :deep(.swatch[aria-checked="true"]) { outline-color: var(--booth-accent); }
 
 /* Output tray: a slot behind a curtain typed out of pleat characters. */
 .booth-tray { position: relative; }
-.booth-door { position: relative; display: block; height: 64px; overflow: hidden; border-radius: 10px 10px 0 0; background: var(--plum); }
-.booth-slot { position: absolute; left: 12%; right: 12%; bottom: 12px; height: 6px; border-radius: 3px; background: #000; }
-.booth-curtain { position: absolute; z-index: 1; top: 0; bottom: 0; width: 50.5%; overflow: hidden; padding: 0 2px; color: #d9558f; background: #5c1f3d; font-size: 12px; line-height: .85; letter-spacing: -.12em; word-break: break-all; transition: transform 700ms var(--motion-ease-out); }
+.booth-door { position: relative; display: block; height: 64px; overflow: hidden; border-radius: 10px 10px 0 0; background: var(--booth-body); box-shadow: inset 0 0 0 1px var(--booth-edge); }
+.booth-slot { position: absolute; left: 12%; right: 12%; bottom: 12px; height: 6px; border-radius: 3px; background: var(--booth-slot); }
+.booth-curtain { position: absolute; z-index: 1; top: 0; bottom: 0; width: 50.5%; overflow: hidden; padding: 0 2px; color: var(--booth-pleat); background: var(--booth-curtain); font-size: 12px; line-height: .85; letter-spacing: -.12em; word-break: break-all; transition: transform 700ms var(--motion-ease-out); }
 .booth-curtain-left { left: 0; transform-origin: left center; }
 .booth-curtain-right { right: 0; transform-origin: right center; }
 .booth-tray.open .booth-curtain { transform: scaleX(.1); }
@@ -540,7 +545,7 @@ export default {
 .hang-choice { display: flex; align-items: flex-start; gap: 10px; min-height: 36px; padding: 4px 0; font-size: .875rem; cursor: pointer; }
 .hang-choice input { margin-top: .4em; accent-color: #a3386a; }
 .hang-note { color: #6f5b4b; font-size: .8125rem; }
-.booth-hang { --key-mark: #a3386a; --key-fill: var(--ink); --key-on-fill: var(--cream); }
+.booth-hang { --key-mark: #a3386a; --key-fill: var(--ink); --key-on-fill: var(--cream); --key-bg: transparent; --key-line: rgb(43 34 40 / .3); }
 .hang-submit { justify-self: start; }
 .booth-hung { grid-column: 1; padding: 16px 20px; border-radius: 2px; color: var(--ink); background: var(--cream); font-size: .875rem; }
 .booth-hung a { color: #a3386a; text-decoration: underline; text-underline-offset: 4px; }
@@ -556,4 +561,13 @@ export default {
   .booth-hung { grid-column: auto; }
 }
 @media (max-width: 400px) { .hang-frames { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+
+<style>
+/* At night the booth goes back to plum, with pink lights and a darker curtain. */
+:root[data-theme="dark"] .booth {
+  --booth-body: #2a1823; --booth-edge: rgb(237 166 197 / .18); --booth-text: #f5e9ef; --booth-title: #fff1f6;
+  --booth-soft: rgb(245 233 239 / .78); --booth-faint: rgb(245 233 239 / .6); --booth-accent: #eda6c5; --booth-chip-on: rgb(237 166 197 / .14);
+  --booth-curtain: #5c1f3d; --booth-pleat: #d9558f; --booth-slot: #000; --booth-on-accent: #2a1823;
+}
 </style>

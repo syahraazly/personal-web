@@ -346,15 +346,28 @@ html.custom-cursor [data-native-cursor], html.native-cursor-drag, html.native-cu
   .volunteer-profile { gap: 12px; }
 }
 
-/* Typed-label button ([ like this ]): square corners to match the ASCII art. Colours come from
-   variables so the same button sits on the page or on the booth's plum body. */
-.key { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; border-radius: 3px; color: var(--key-text, var(--text)); background: transparent; font-size: .875rem; white-space: nowrap; }
-.key::before { content: '['; margin-right: .5ch; color: var(--key-mark, var(--primary)); }
-.key::after { content: ']'; margin-left: .5ch; color: var(--key-mark, var(--primary)); }
-.key:hover:not(:disabled) { background: color-mix(in srgb, var(--key-mark, var(--primary)) 14%, transparent); }
-.key:focus-visible { outline: 2px solid var(--key-mark, var(--primary)); outline-offset: 2px; }
-.key:disabled { opacity: .45; cursor: not-allowed; }
-.key.is-primary { padding: 0 12px; color: var(--key-on-fill, var(--background)); background: var(--key-fill, var(--primary)); font-weight: 700; }
+/* Buttons: a soft rounded key that presses down, with the site's ASCII brackets typing in around
+   the label on hover or focus ([ like this ]). Colours come from variables so the same button sits
+   on the page, on the booth's body, or on the paper of the hang form. */
+.key { --key-accent: var(--key-mark, var(--primary)); --key-pad: 16px; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 var(--key-pad);
+  border: 1px solid var(--key-line, color-mix(in srgb, var(--key-accent) 35%, var(--border))); border-radius: 10px; color: var(--key-text, var(--text));
+  background: var(--key-bg, var(--surface)); box-shadow: 0 2px 0 color-mix(in srgb, var(--key-accent) 22%, transparent); font-size: .875rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.key::before, .key::after { display: inline-block; max-width: 0; overflow: hidden; color: var(--key-accent); opacity: 0; }
+.key::before { content: '['; }
+.key::after { content: ']'; }
+.key:hover:not(:disabled)::before, .key:focus-visible::before { max-width: 1ch; margin-right: .5ch; opacity: 1; }
+.key:hover:not(:disabled)::after, .key:focus-visible::after { max-width: 1ch; margin-left: .5ch; opacity: 1; }
+/* The brackets borrow the side padding, so a button keeps its width and nothing beside it moves. */
+.key:hover:not(:disabled), .key:focus-visible { padding-inline: max(2px, calc(var(--key-pad, 16px) - 1.5ch)); }
+.key:hover:not(:disabled) { border-color: var(--key-accent); background: var(--key-bg-hover, color-mix(in srgb, var(--key-accent) 8%, var(--surface))); }
+.key:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 transparent; }
+.key:focus-visible { outline: 2px solid var(--key-accent); outline-offset: 3px; }
+.key:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.key.is-primary { --key-pad: 18px; padding: 0 var(--key-pad); border-color: transparent; color: var(--key-on-fill, var(--background)); background: var(--key-fill, var(--primary)); box-shadow: 0 2px 0 color-mix(in srgb, var(--key-fill, var(--primary)) 55%, black); font-weight: 700; }
 .key.is-primary::before, .key.is-primary::after { color: var(--key-on-fill, var(--background)); }
-.key.is-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--key-fill, var(--primary)) 82%, white); }
-.key.is-small { min-height: 36px; font-size: .8125rem; }
+.key.is-primary:hover:not(:disabled) { border-color: transparent; background: color-mix(in srgb, var(--key-fill, var(--primary)) 86%, white); }
+.key.is-small { --key-pad: 12px; min-height: 34px; padding: 0 var(--key-pad); border-radius: 8px; font-size: .8125rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .key { transition: transform 110ms ease-out, box-shadow 110ms ease-out, background-color 160ms, border-color 160ms, padding 180ms ease-out; }
+  .key::before, .key::after { transition: max-width 180ms ease-out, margin 180ms ease-out, opacity 180ms; }
+}
